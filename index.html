@@ -178,6 +178,7 @@ textarea.inp{min-height:0;font:inherit;font-size:16px;resize:vertical}
 .dobra>*:not(summary){margin-left:18px;margin-right:18px}
 .dobra[open]{padding-bottom:16px}
 .xch{margin-left:8px;font-size:13px;opacity:.85;border-left:1px solid currentColor;padding-left:8px}
+.novaver{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;background:#2b1220;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 8px 24px -8px #0007}
 .brd{background:var(--rose);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}
 .brd.fiad{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;background:#fff4e5;border-color:#f3d2a6}
 #ffp{grid-template-columns:repeat(5,minmax(0,1fr))}#ffp button{padding:4px 2px;font-size:14px}
@@ -970,7 +971,12 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')fechar()});
 render();
 setStatus('Conectando…');
 {let ultHoje=hoje();const virou=()=>{const t=hoje();if(t===ultHoje)return;if(dia===ultHoje)dia=t;if(agDia===ultHoje)agDia=t;if(mesV===ultHoje.slice(0,7))mesV=t.slice(0,7);ultHoje=t;syncWatch();$('#app').dataset.v='';render()};
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)virou()});setInterval(virou,60000)}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){virou();checaVersao()}});setInterval(virou,60000);setTimeout(checaVersao,3000)}
+const VERSAO='2026-12-05c';let avisouVersao=false;
+async function checaVersao(){if(avisouVersao||!/^https?:/.test(location.protocol))return;
+  try{const r=await fetch(location.pathname,{cache:'reload'});const t=await r.text();const m=/const VERSAO='([^']+)'/.exec(t);
+    if(m&&m[1]!==VERSAO){avisouVersao=true;const d=document.createElement('div');d.className='novaver';d.innerHTML='<b>Tem uma versão nova do app.</b><button class="btn in sm" id="btnatual">Atualizar agora</button>';document.body.appendChild(d);
+      d.querySelector('#btnatual').onclick=()=>{salvarPendentes();location.reload()}}}catch(e){}}
 /* versão GitHub: downloads pelo próprio navegador */
 dlNs={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:/\.csv$/.test(filename)?'text/csv':'application/json'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return {status:'saved'}}};
 (async()=>{
