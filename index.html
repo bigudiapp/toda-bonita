@@ -659,6 +659,14 @@ function futuros(){const t=hoje(),fut=new Set();Object.keys(cache).filter(k=>k.s
 function sumidas(){const t=hoje(),lim=Number(M().sum)||30,fut=futuros();
   return Object.values(clientes).map(c=>({c,v:uv(c)})).filter(({c,v})=>v&&diasEntre(v.d,t)>lim&&!fut.has(norm(c.nome))&&!(c.sumEnv&&c.sumEnv>=v.d&&diasEntre(c.sumEnv,t)<30)).sort((a,b)=>a.v.d.localeCompare(b.v.d))}
 const nomeAp=c=>esc(c.nome)+(c.apelido?' <span style="font-weight:400;color:var(--mut)">('+esc(c.apelido)+')</span>':'');
+function motivoSum(c){if(!c||!c.id)return '';const lim=Number(M().sum)||30,t=hoje(),v=uv(c);
+  if(!v)return 'Ainda sem atendimento lançado no caixa, por isso não entra em "Faz tempo que não vem".';
+  const dd=diasEntre(v.d,t);
+  if(futuros().has(norm(c.nome))){const a=proxAg(c);return `Tem horário marcado${a?` em ${fmtD(a.d)} às ${esc(a.h||'')}`:''}, por isso não entra em "Faz tempo que não vem".`}
+  if(c.sumEnv&&c.sumEnv>=v.d&&diasEntre(c.sumEnv,t)<30)return `Já recebeu a mensagem de "faz tempo que não vem" em ${fmtD(c.sumEnv)}; volta para a lista 30 dias depois, se não vier.`;
+  if(dd<=lim)return `${dd===0?'Última visita: hoje.':`Última visita há ${dd} dia${dd===1?'':'s'}.`} Entra em "Faz tempo que não vem" depois de ${lim} dias sem vir.`;
+  return `Está em "Faz tempo que não vem" (última visita há ${dd} dias).`}
+function proxAg(c){const t=hoje();let r=null;Object.keys(cache).filter(k=>k.startsWith('agenda/')).forEach(k=>docData(k).itens.forEach(a=>{if(a.d>=t&&a.st!=='canc'&&a.st!=='feito'&&a.st!=='falt'&&norm(a.nome)===norm(c.nome)&&(!r||a.d+a.h<r.d+r.h))r=a}));return r}
 function cardsRelacionamento(){
   const an=aniversariantes(),su=sumidas(),t=hoje();
   const rowA=({c,a,df,env,y})=>{const f=fone(c.tel),ate=addDia(a,Number(M().brv)||30);
@@ -720,6 +728,7 @@ function viewFicha(){
   <section class="hero"><div class="daybar"><button type="button" class="ib" data-act="clivolta">‹ Clientes</button></div>
    <h2 style="margin:0;font-size:30px">${c.nome?esc(c.nome):'Nova cliente'}${c.apelido?' <span style="font-size:20px;color:var(--mut)">('+esc(c.apelido)+')</span>':''}</h2>
    ${vis.length?`<div class="kpis"><div class="kpi"><div class="lbl">Visitas</div><div class="num">${vis.length}</div></div><div class="kpi"><div class="lbl">Total gasto</div><div class="num">${brl(tot)}</div></div><div class="kpi"><div class="lbl">Última visita</div><div class="num">${fmtD(vis[0].d)}</div></div></div>`:''}
+   ${motivoSum(c)?`<p class="note" style="margin:8px 0 0">${motivoSum(c)}</p>`:''}
    ${wa?`<div class="acts"><a class="btn wa" style="min-height:48px" href="https://wa.me/${wa}?text=${encodeURIComponent(msgFicha(c))}" target="_blank" rel="noopener" data-fenv="1">Enviar ficha para a cliente preencher</a><a class="btn ghost" style="min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="https://wa.me/${wa}" target="_blank" rel="noopener">Abrir conversa</a></div>`
      :'<p class="note">Coloque o WhatsApp da cliente (com DDD) e salve para poder enviar a ficha para ela preencher.</p>'}
    ${c.brinde?`<div class="brd">🎁 Brinde de aniversário: ${c.brinde.usado?'usado em '+fmtD(c.brinde.usado):c.brinde.ate<hoje()?'venceu em '+fmtD(c.brinde.ate):'disponível até '+fmtD(c.brinde.ate)}${brindeAtivo(c)?' <button type="button" class="btn ghost sm" data-act="brusar" style="margin-left:8px;min-height:40px">Marcar como usado</button>':''}</div>`:''}
@@ -998,7 +1007,7 @@ render();
 setStatus('Conectando…');
 {let ultHoje=hoje();const virou=()=>{const t=hoje();if(t===ultHoje)return;if(dia===ultHoje)dia=t;if(agDia===ultHoje)agDia=t;if(mesV===ultHoje.slice(0,7))mesV=t.slice(0,7);ultHoje=t;syncWatch();$('#app').dataset.v='';render()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){virou();checaVersao()}});setInterval(virou,60000);setTimeout(checaVersao,3000)}
-const VERSAO='2026-12-05f';let avisouVersao=false;
+const VERSAO='2026-12-05g';let avisouVersao=false;
 async function checaVersao(){if(avisouVersao||!/^https?:/.test(location.protocol))return;
   try{const r=await fetch(location.pathname,{cache:'reload'});const t=await r.text();const m=/const VERSAO='([^']+)'/.exec(t);
     if(m&&m[1]!==VERSAO){avisouVersao=true;const d=document.createElement('div');d.className='novaver';d.innerHTML='<b>Tem uma versão nova do app.</b><button class="btn in sm" id="btnatual">Atualizar agora</button>';document.body.appendChild(d);
