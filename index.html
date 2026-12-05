@@ -228,6 +228,12 @@ h2{font-size:25px}
 .toast{font-size:16px}
 .brd{font-size:16px}
 .amais,.lnk{font-size:16px}
+/* BORDAS (05/12): cartões rosa médio; onde se toca/digita, contraste >= 3:1 */
+.card,.hero{border:2px solid #e0a0b8}
+.kpi{border:1.5px solid #e0a0b8}
+.seg button,.chip,.inp,.f input,.f select,.f textarea,.daybar input,.ib{border:1.5px solid #c25a82}
+.seg button[aria-pressed=true],.chip[aria-pressed=true]{border-color:var(--wine)}
+.row{border-bottom:1px solid #eab9cb}
 </style>
 </head>
 <body>
@@ -1046,7 +1052,7 @@ render();
 setStatus('Conectando…');
 {let ultHoje=hoje();const virou=()=>{const t=hoje();if(t===ultHoje)return;if(dia===ultHoje)dia=t;if(agDia===ultHoje)agDia=t;if(mesV===ultHoje.slice(0,7))mesV=t.slice(0,7);ultHoje=t;syncWatch();$('#app').dataset.v='';render()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){virou();checaVersao()}});setInterval(virou,60000);setTimeout(checaVersao,3000)}
-const VERSAO='2026-12-05i';let avisouVersao=false;
+const VERSAO='2026-12-05j';let avisouVersao=false;
 async function checaVersao(){if(avisouVersao||!/^https?:/.test(location.protocol))return;
   try{const r=await fetch(location.pathname,{cache:'reload'});const t=await r.text();const m=/const VERSAO='([^']+)'/.exec(t);
     if(m&&m[1]!==VERSAO){avisouVersao=true;const d=document.createElement('div');d.className='novaver';d.innerHTML='<b>Tem uma versão nova do app.</b><button class="btn in sm" id="btnatual">Atualizar agora</button>';document.body.appendChild(d);
