@@ -680,8 +680,9 @@ function cardsRelacionamento(){
    <section class="card"><h2>Faz tempo que não vem</h2><p class="note" style="margin-top:0">Clientes sem visita há mais de ${Number(M().sum)||30} dias e sem horário marcado.${Number(M().sdesc)>0?` A mensagem oferece ${pctTxt(M().sdesc)} de desconto válido por ${Number(M().sval)||30} dias.`:''} Depois de enviar, ela some da lista por 30 dias.</p>
     ${su.length?su.slice(0,20).map(rowS).join('')+(su.length>20?`<p class="note">e mais ${su.length-20}…</p>`:''):'<p class="empty">Ninguém sumido por enquanto.</p>'}</section>`}
 function pintaBrinde(){const el=$('#fbrinde');if(!el)return;if(!form||form.t==='s'){el.innerHTML='';return}
-  const cc=findCli($('#fcli').value,form.t==='a'?$('#ftel').value:form.tel),lv=cc&&uv(cc);
-  const info=cc?`<div class="brd" style="background:var(--card)">${lv?`Última visita: <b>${fmtD(lv.d)}</b> — ${esc(lv.desc||'atendimento')}`:'Cliente já cadastrada, ainda sem atendimentos.'}</div>`:'';
+  const tq=$('#ftel').value||form.tel||'',cc=findCli($('#fcli').value,tq),lv=cc&&uv(cc),nm0=$('#fcli').value.trim();
+  const outra=cc&&nm0&&norm(cc.nome)!==norm(nm0)&&!(cc.apelido&&norm(cc.apelido)===norm(nm0));
+  const info=cc?`${outra?`<div class="brd" style="border-color:#b3261e;background:#fdecea"><b>Atenção:</b> este WhatsApp já é da cliente <b>${esc(cc.nome)}</b>. Se salvar assim, o lançamento vai para a ficha dela. Se for outra pessoa, troque ou apague o WhatsApp.</div>`:''}<div class="brd" style="background:var(--card)">${lv?`Última visita: <b>${fmtD(lv.d)}</b> — ${esc(lv.desc||'atendimento')}`:'Cliente já cadastrada, ainda sem atendimentos.'}</div>`:'';
   const nm=$('#fcli').value.trim();
   const nova=!cc&&nm.length>=3?`<div class="brd" style="background:var(--card)"><b>Cliente nova</b> — será cadastrada ao salvar.<label class="tk" style="margin-top:8px"><input type="checkbox" id="abfic"${form.abfic?' checked':''}> Abrir a ficha depois de salvar, para completar os dados</label></div>`:'';
   if(form.t==='a'){el.innerHTML=info+nova;return}
@@ -995,7 +996,7 @@ function lerCfg(){if(!draftCfg)return;document.querySelectorAll('[data-sn]').for
 document.addEventListener('submit',e=>{if(e.target.id==='gform'){e.preventDefault();salvarGas();return}if(e.target.id==='ficha'){e.preventDefault();salvarFicha()}});
 document.addEventListener('input',e=>{if(e.target.id==='ffim'&&form){const f=minH(e.target.value),s0=minH($('#fhora').value);form.dur=f!=null&&s0!=null&&f>s0?f-s0:0;form.dupOk='';pintaAgDia()}if(e.target.id==='fdata'||e.target.id==='fhora')pintaAgDia();if(e.target.id==='cbusca'){busca=e.target.value;render()}
   if((e.target.id==='fcli'||e.target.id==='ftel')&&form)pintaBrinde();
-  if(e.target.id==='fcli'&&form){$('#fsug').dataset.tudo='';pintaSug(false);const c=findCli(e.target.value,'');if(c&&c.tel&&!$('#ftel').value)$('#ftel').value=fmtTel(c.tel)}});
+  if(e.target.id==='ftel'&&form)pintaBrinde();if(e.target.id==='fcli'&&form){$('#fsug').dataset.tudo='';pintaSug(false);const c=findCli(e.target.value,'');if(c&&c.tel&&!$('#ftel').value)$('#ftel').value=fmtTel(c.tel)}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.dobra)dobras[d.dataset.dobra]=d.open},true);
 document.addEventListener('change',e=>{if(e.target.id==='ffim'&&form){const f=minH(e.target.value),s0=minH($('#fhora').value);form.dur=f!=null&&s0!=null&&f>s0?f-s0:0;form.dupOk=''}if(e.target.id==='fdata'||e.target.id==='fhora'||e.target.id==='ffim')pintaAgDia();if(e.target.name==='tipo'&&e.target.closest('#gform')){const m=$('#gmeses');if(m)m.style.display=e.target.value==='Produtos'?'':'none';return}if(e.target.id==='rfile'&&e.target.files&&e.target.files[0]){const f=e.target.files[0];f.text().then(t=>{let d;try{d=JSON.parse(t)}catch{d=null}
     if(!d||d.app!=='toda-bonita'||!d.docs||typeof d.docs!=='object'){toast('Esse arquivo não é uma cópia do app Toda Bonita.',4000);return}
@@ -1007,7 +1008,7 @@ render();
 setStatus('Conectando…');
 {let ultHoje=hoje();const virou=()=>{const t=hoje();if(t===ultHoje)return;if(dia===ultHoje)dia=t;if(agDia===ultHoje)agDia=t;if(mesV===ultHoje.slice(0,7))mesV=t.slice(0,7);ultHoje=t;syncWatch();$('#app').dataset.v='';render()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){virou();checaVersao()}});setInterval(virou,60000);setTimeout(checaVersao,3000)}
-const VERSAO='2026-12-05g';let avisouVersao=false;
+const VERSAO='2026-12-05h';let avisouVersao=false;
 async function checaVersao(){if(avisouVersao||!/^https?:/.test(location.protocol))return;
   try{const r=await fetch(location.pathname,{cache:'reload'});const t=await r.text();const m=/const VERSAO='([^']+)'/.exec(t);
     if(m&&m[1]!==VERSAO){avisouVersao=true;const d=document.createElement('div');d.className='novaver';d.innerHTML='<b>Tem uma versão nova do app.</b><button class="btn in sm" id="btnatual">Atualizar agora</button>';document.body.appendChild(d);
