@@ -179,6 +179,11 @@ textarea.inp{min-height:0;font:inherit;font-size:16px;resize:vertical}
 .dobra[open]{padding-bottom:16px}
 .xch{margin-left:8px;font-size:13px;opacity:.85;border-left:1px solid currentColor;padding-left:8px}
 .novaver{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;background:#2b1220;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 8px 24px -8px #0007}
+.feitos{margin-top:10px}
+.feitos>summary{cursor:pointer;color:var(--mut);font-weight:600;padding:10px 0;min-height:44px;list-style:none}
+.feitos>summary::-webkit-details-marker{display:none}
+.feitos>summary::after{content:' ▾'}
+.feitos[open]>summary::after{content:' ▴'}
 .brd{background:var(--rose);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}
 .brd.fiad{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;background:#fff4e5;border-color:#f3d2a6}
 #ffp{grid-template-columns:repeat(5,minmax(0,1fr))}#ffp button{padding:4px 2px;font-size:14px}
@@ -288,7 +293,7 @@ function linha(i){return `<div class="row" data-edit="${esc(i.id)}" tabindex="0"
 function avisoFiado(){const L=docData('receber/lista').itens;if(!L.length)return '';const tot=L.reduce((a,x)=>a+(Number(x.val)||0),0),n=new Set(L.map(x=>norm(x.cli||''))).size,ant=L.reduce((m,x)=>x.d&&(!m||x.d<m)?x.d:m,''),dd=ant?diasEntre(ant,hoje()):0;
   return `<div class="brd fiad"><div><b>Fiado em aberto: ${brl(tot)}</b><br>${n} cliente${n>1?'s':''} ${n>1?'devem':'deve'}${dd>0?` · o mais antigo é de ${dd} dia${dd>1?'s':''} atrás`:''}.</div><button class="btn in sm" data-act="verfiado">Ver quem deve</button></div>`}
 function viewDia(){return avisoBackup()+avisoFiado()+viewDia0()}
-let dobras={fp:false,cx:false};
+let dobras={fp:false,cx:false,fe:false};
 function viewDia0(){
   const mk=dia.slice(0,7),M=mesData(mk),its=M.itens.filter(i=>i.d===dia).sort((a,b)=>(b.h||'').localeCompare(a.h||'')),r=resumo(its),cx=M.dias[dia]||{};
   const ab=Number(cx.ab)||0,gaveta=ab+r.fp.din-r.sfp.din,fc=cx.fc;
@@ -580,14 +585,16 @@ function viewConf(){
 function viewAg(){
   if(confDia)return viewConf();
   const t=hoje(),am=addDia(t,1),its=agDoDia(agDia),pend=[...agDoDia(t),...agDoDia(am)].filter(a=>a.st==='ag');
-  const strip=Array.from({length:7},(_,k)=>{const d=addDia(t,k),n=agDoDia(d).filter(a=>a.st!=='canc'&&a.st!=='falt').length,dt=dObj(d);
-    return `<button class="chip day" data-agd="${d}" aria-pressed="${d===agDia}"><b>${k===0?'Hoje':k===1?'Amanhã':DS[dt.getDay()]+' '+pad(dt.getDate())}</b><small>${n?n+' cliente'+(n>1?'s':''):'livre'}</small></button>`}).join('');
+  const strip=Array.from({length:7},(_,k)=>{const d=addDia(t,k),L=agDoDia(d),n=L.filter(a=>a.st!=='canc'&&a.st!=='falt'&&a.st!=='feito').length,nf=L.filter(a=>a.st==='feito').length,dt=dObj(d);
+    return `<button class="chip day" data-agd="${d}" aria-pressed="${d===agDia}"><b>${k===0?'Hoje':k===1?'Amanhã':DS[dt.getDay()]+' '+pad(dt.getDate())}</b><small>${n?n+' cliente'+(n>1?'s':''):(nf?nf+' atendida'+(nf>1?'s':''):'livre')}</small></button>`}).join('');
   return `<section class="hero"><h2 style="margin:0;font-size:28px">Agendamento</h2>
    <div class="daybar"><button class="ib" data-act="aprev" aria-label="Dia anterior">‹</button><input type="date" id="asel" value="${agDia}" aria-label="Dia da agenda"><button class="ib" data-act="anext" aria-label="Próximo dia">›</button></div>
    <div class="strip">${strip}</div>
    <div class="acts"><button class="btn in" data-act="novo-a">+ Agendar</button><button class="btn wa" style="min-height:56px;font-size:17px" data-act="cfabrir">Confirmar agendamentos${pend.length?` <span class="bdg">${pend.length}</span>`:''}</button></div></section>
   <div class="grid">
-   <section class="card"><h2>${esc(cap(fmtDia(agDia)))}</h2>${its.length?its.map(cardAg).join(''):'<p class="empty">Nenhum horário marcado neste dia.</p>'}</section>
+   <section class="card"><h2>${esc(cap(fmtDia(agDia)))}</h2>${(()=>{const ab=its.filter(a=>a.st!=='feito'&&a.st!=='canc'&&a.st!=='falt'),fe=its.filter(a=>!ab.includes(a));
+     return (ab.length?ab.map(cardAg).join(''):`<p class="empty">${fe.length?'Todas as clientes deste dia já foram atendidas.':'Nenhum horário marcado neste dia.'}</p>`)
+      +(fe.length?`<details class="feitos" data-dobra="fe"${dobras.fe?' open':''}><summary>Já atendidas, faltas e cancelados (${fe.length})</summary>${fe.map(cardAg).join('')}</details>`:'')})()}</section>
    ${cardsRelacionamento()}
   </div>`}
 function abrirDeAg(a){abrir('e');$('#fcli').value=a.nome||'';const t=hoje();$('#fdata').value=a.d<=t?a.d:t;
@@ -972,7 +979,7 @@ render();
 setStatus('Conectando…');
 {let ultHoje=hoje();const virou=()=>{const t=hoje();if(t===ultHoje)return;if(dia===ultHoje)dia=t;if(agDia===ultHoje)agDia=t;if(mesV===ultHoje.slice(0,7))mesV=t.slice(0,7);ultHoje=t;syncWatch();$('#app').dataset.v='';render()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){virou();checaVersao()}});setInterval(virou,60000);setTimeout(checaVersao,3000)}
-const VERSAO='2026-12-05c';let avisouVersao=false;
+const VERSAO='2026-12-05d';let avisouVersao=false;
 async function checaVersao(){if(avisouVersao||!/^https?:/.test(location.protocol))return;
   try{const r=await fetch(location.pathname,{cache:'reload'});const t=await r.text();const m=/const VERSAO='([^']+)'/.exec(t);
     if(m&&m[1]!==VERSAO){avisouVersao=true;const d=document.createElement('div');d.className='novaver';d.innerHTML='<b>Tem uma versão nova do app.</b><button class="btn in sm" id="btnatual">Atualizar agora</button>';document.body.appendChild(d);
