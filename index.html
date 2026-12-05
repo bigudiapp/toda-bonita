@@ -234,6 +234,16 @@ h2{font-size:25px}
 .seg button,.chip,.inp,.f input,.f select,.f textarea,.daybar input,.ib{border:1.5px solid #c25a82}
 .seg button[aria-pressed=true],.chip[aria-pressed=true]{border-color:var(--wine)}
 .row{border-bottom:1px solid #eab9cb}
+/* LANÇAMENTOS EM 2 LINHAS + NÚMEROS EM LETRA DE LEITURA RÁPIDA (05/12) */
+.row.lanc{display:block;padding:12px 4px}
+.lanc .l1{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.lanc .l1 b{font-size:18px;line-height:1.3}
+.lanc .l1 .v{white-space:nowrap;flex:none}
+.lanc .l2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;font-size:15px;color:var(--mut)}
+.lanc .l2 .pill{flex:none}
+.num,.big,.kpi .num,.agt,.v{font-family:Outfit,system-ui,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.big{font-weight:800}
+.agt{font-size:24px}
 </style>
 </head>
 <body>
@@ -331,9 +341,10 @@ function resumo(itens){const r={fia:0,e:0,s:0,fp:{din:0,pix:0,deb:0,cre:0},sfp:{
 const taxa=r=>r.fp.deb*(cfg.taxas.deb||0)/100+r.fp.cre*(cfg.taxas.cre||0)/100;
 function bars(obj,cls){const ent=Object.entries(obj).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);if(!ent.length)return '<p class="empty">Nada lançado ainda.</p>';
   const mx=ent[0][1];return `<div class="bars ${cls||''}">`+ent.map(([k,v])=>`<div class="b"><span>${esc(k)}</span><span class="t"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span><span class="v">${brl(v)}</span></div>`).join('')+'</div>'}
-function linha(i){return `<div class="row" data-edit="${esc(i.id)}" tabindex="0" role="button"><span class="h">${esc(i.h||'')}</span>
-  <span class="d"><b>${esc(i.t==='e'?(i.desc||'Atendimento'):(i.cat||'Despesa'))}</b><span>${esc(i.t==='e'?(i.cli||''):(i.desc||''))}</span></span>
-  <span class="pill${i.fp==='fia'&&!i.pago?' st-reag':''}">${i.fp==='fia'?(i.pago?'Fiado · pago '+esc(fmtD(i.pago).slice(0,5)):'Fiado · a receber'):esc(FP[i.fp]||'')}</span><span class="v ${i.fp==='fia'?'':i.t==='e'?'e':'s'}" style="${i.fp==='fia'?'color:var(--mut)':''}">${i.fp==='fia'?'':i.t==='e'?'+ ':'− '}${brl(i.val)}</span></div>`}
+function linha(i){const nome=i.t==='e'?(i.cli||''):(i.desc||'');
+  return `<div class="row lanc" data-edit="${esc(i.id)}" tabindex="0" role="button">
+  <div class="l1"><b>${esc(i.t==='e'?(i.desc||'Atendimento'):(i.cat||'Despesa'))}</b><span class="v ${i.fp==='fia'?'':i.t==='e'?'e':'s'}" style="${i.fp==='fia'?'color:var(--mut)':''}">${i.fp==='fia'?'':i.t==='e'?'+ ':'− '}${brl(i.val)}</span></div>
+  <div class="l2"><span>${esc(i.h||'')}${nome?' · '+esc(nome):''}</span><span class="pill${i.fp==='fia'&&!i.pago?' st-reag':''}">${i.fp==='fia'?(i.pago?'Fiado · pago '+esc(fmtD(i.pago).slice(0,5)):'Fiado · a receber'):esc(FP[i.fp]||'')}</span></div></div>`}
 
 /* ---------- telas ---------- */
 function avisoFiado(){const L=docData('receber/lista').itens;if(!L.length)return '';const tot=L.reduce((a,x)=>a+(Number(x.val)||0),0),n=new Set(L.map(x=>norm(x.cli||''))).size,ant=L.reduce((m,x)=>x.d&&(!m||x.d<m)?x.d:m,''),dd=ant?diasEntre(ant,hoje()):0;
@@ -1052,7 +1063,7 @@ render();
 setStatus('Conectando…');
 {let ultHoje=hoje();const virou=()=>{const t=hoje();if(t===ultHoje)return;if(dia===ultHoje)dia=t;if(agDia===ultHoje)agDia=t;if(mesV===ultHoje.slice(0,7))mesV=t.slice(0,7);ultHoje=t;syncWatch();$('#app').dataset.v='';render()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){virou();checaVersao()}});setInterval(virou,60000);setTimeout(checaVersao,3000)}
-const VERSAO='2026-12-05j';let avisouVersao=false;
+const VERSAO='2026-12-05k';let avisouVersao=false;
 async function checaVersao(){if(avisouVersao||!/^https?:/.test(location.protocol))return;
   try{const r=await fetch(location.pathname,{cache:'reload'});const t=await r.text();const m=/const VERSAO='([^']+)'/.exec(t);
     if(m&&m[1]!==VERSAO){avisouVersao=true;const d=document.createElement('div');d.className='novaver';d.innerHTML='<b>Tem uma versão nova do app.</b><button class="btn in sm" id="btnatual">Atualizar agora</button>';document.body.appendChild(d);
