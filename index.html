@@ -190,6 +190,44 @@ textarea.inp{min-height:0;font:inherit;font-size:16px;resize:vertical}
 #ffp{grid-template-columns:repeat(5,minmax(0,1fr))}#ffp button{padding:4px 2px;font-size:14px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpis .kpi:first-child{grid-column:span 2}}
+
+/* LEITURA FÁCIL (05/12): letras maiores e cores mais vivas, sem óculos */
+:root{--ink:#1f0b16;--mut:#5b3a49;--line:#ecc3d2;--rose:#f9d5e2;--bg:#fff5f8;--wine:#a8103f}
+body{font-size:18px}
+h2{font-size:25px}
+.lbl{font-size:15px;color:#4a2d3a;font-weight:600}
+.note{font-size:15px;color:var(--mut)}
+.brand small,.ajbtn{font-size:14px;color:#6d5560}
+.row{padding:14px 4px}
+.row .d b{font-size:18px}
+.row .d span{font-size:15px;color:var(--mut)}
+.row .h{font-size:15px}
+.row .v{font-size:18px;font-weight:700}
+.pill{font-size:14px;padding:4px 10px;font-weight:600}
+.empty{font-size:16px}
+.kpi{padding:12px 14px;border:1px solid #f0bfd0}
+.kpi .lbl{font-size:14px;color:#4a2d3a;line-height:1.3}
+.kpi .num{font-size:clamp(22px,6vw,28px);color:#1f0b16}
+.big{font-size:clamp(48px,12vw,68px)}
+.seg button,.chip{font-size:17px;min-height:48px;padding:8px 12px;border:1.5px solid #e7b6c8;background:#fff;color:#2b1220;font-weight:500}
+.chip small{font-size:15px;opacity:.85}
+.chip:not(.day){text-align:left}
+.chip.day small{font-size:14px}
+.chip.abr{border:2px dashed var(--wine)}
+.seg button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff;font-weight:600}
+.btn{font-size:19px;font-weight:700}
+.btn.sm{font-size:17px;min-height:48px}
+.btn.ghost{background:#f7cddd;color:#3d0f24;font-weight:700}
+.btn.wa{font-size:17px;min-height:48px;font-weight:700}
+.inp,.f input,.f select,.f textarea{font-size:18px;min-height:52px;border:1.5px solid #e7b6c8;background:#fff}
+.agt{font-size:27px;width:74px}
+.agt small.agfim{font-size:14px;color:#5b3a49}
+.tabs button{font-size:17px;min-height:52px}
+.tabs [data-tab=gas],.tabs [data-tab=mes]{font-size:16px;color:#6e3550}
+.card,.hero{border:1.5px solid #f0c6d5}
+.toast{font-size:16px}
+.brd{font-size:16px}
+.amais,.lnk{font-size:16px}
 </style>
 </head>
 <body>
@@ -1008,7 +1046,7 @@ render();
 setStatus('Conectando…');
 {let ultHoje=hoje();const virou=()=>{const t=hoje();if(t===ultHoje)return;if(dia===ultHoje)dia=t;if(agDia===ultHoje)agDia=t;if(mesV===ultHoje.slice(0,7))mesV=t.slice(0,7);ultHoje=t;syncWatch();$('#app').dataset.v='';render()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){virou();checaVersao()}});setInterval(virou,60000);setTimeout(checaVersao,3000)}
-const VERSAO='2026-12-05h';let avisouVersao=false;
+const VERSAO='2026-12-05i';let avisouVersao=false;
 async function checaVersao(){if(avisouVersao||!/^https?:/.test(location.protocol))return;
   try{const r=await fetch(location.pathname,{cache:'reload'});const t=await r.text();const m=/const VERSAO='([^']+)'/.exec(t);
     if(m&&m[1]!==VERSAO){avisouVersao=true;const d=document.createElement('div');d.className='novaver';d.innerHTML='<b>Tem uma versão nova do app.</b><button class="btn in sm" id="btnatual">Atualizar agora</button>';document.body.appendChild(d);
