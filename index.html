@@ -18,7 +18,7 @@
    PICTURE: faixa vinho com o saldo do dia em número grande e os botões de entrada/saída
    COLOUR and TYPE: vinho + rosa-claro + branco; DM Serif Display nos números, Outfit no texto
    LAYOUT: uma coluna para celular; duas colunas acima de 900px */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#fff7f9,#170c12);--ink:light-dark(#2b1220,#f8e8ee);--mut:light-dark(#7a5a68,#c3a3b1);
 --card:light-dark(#ffffff,#23121b);--line:light-dark(#f1d9e2,#3b2331);--wine:light-dark(#aa1444,#f2789d);
 --rose:light-dark(#fbe4ec,#38152a);--band:light-dark(#aa1444,#4c1029);--out:light-dark(#4f5866,#aab4c3);
@@ -998,7 +998,7 @@ render();
 setStatus('Conectando…');
 {let ultHoje=hoje();const virou=()=>{const t=hoje();if(t===ultHoje)return;if(dia===ultHoje)dia=t;if(agDia===ultHoje)agDia=t;if(mesV===ultHoje.slice(0,7))mesV=t.slice(0,7);ultHoje=t;syncWatch();$('#app').dataset.v='';render()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){virou();checaVersao()}});setInterval(virou,60000);setTimeout(checaVersao,3000)}
-const VERSAO='2026-12-05e';let avisouVersao=false;
+const VERSAO='2026-12-05f';let avisouVersao=false;
 async function checaVersao(){if(avisouVersao||!/^https?:/.test(location.protocol))return;
   try{const r=await fetch(location.pathname,{cache:'reload'});const t=await r.text();const m=/const VERSAO='([^']+)'/.exec(t);
     if(m&&m[1]!==VERSAO){avisouVersao=true;const d=document.createElement('div');d.className='novaver';d.innerHTML='<b>Tem uma versão nova do app.</b><button class="btn in sm" id="btnatual">Atualizar agora</button>';document.body.appendChild(d);
