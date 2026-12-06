@@ -100,6 +100,13 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .cols{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line)}
 .cols div{flex:1;background:var(--wine);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
 .cols div.z{background:var(--line)}
+.cols2{gap:1px;height:160px}.cols2 button{flex:1;height:100%;display:flex;align-items:flex-end;background:none;border:0;padding:0 1px;cursor:pointer;min-width:0}
+.cols2 button i{display:block;width:100%;background:var(--wine);opacity:.85;border-radius:4px 4px 0 0;min-height:3px}.cols2 button.z i{background:var(--line);opacity:1}.cols2 button.on i{background:#e0457b;opacity:1}
+.selbox{margin-top:12px;background:#fbe6ee;border:1.5px solid #c25a82;border-radius:12px;padding:12px 14px;font-size:17px;line-height:1.5}
+.seg.three{grid-template-columns:1fr 1fr 1fr}
+.subt{margin:18px 0 6px;font-size:18px}.ddd{margin-top:14px}.ddd>summary{cursor:pointer;color:var(--wine);font-weight:700;font-size:17px;min-height:44px;display:flex;align-items:center}
+.tab2{display:grid;gap:0;margin-top:6px}.tab2 .tr{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;padding:10px 4px;border-bottom:1px solid #f1d6e0;font-size:16px;text-align:right;background:none;border-left:0;border-right:0;border-top:0;font-family:inherit;color:inherit;width:100%}
+.tab2 .tr span:first-child{text-align:left;font-weight:700}.tab2 .th{font-size:14px;color:var(--mut)}.tab2 .th span{font-weight:700}.tab2 .neg{color:var(--bad)}.tab2 button.tr{cursor:pointer}
 .axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
 .ov{position:fixed;inset:0;background:rgb(20 5 12/.55);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:0}
 .ov.on{display:flex}
@@ -341,7 +348,7 @@ function watch(mk){
     if(!s.metadata.fromCache){clearTimeout(timer);setStatus('Tudo salvo')}render()},
     e=>{clearTimeout(timer);setStatus('Sem acesso aos dados agora');delete subs[mk]});
 }
-function syncWatch(){const t=hoje(),P=periodo(),need=new Set(mesesEntre(P.pa,P.b).map(k=>'meses/'+k).concat(['meses/'+dia.slice(0,7),'meses/'+mesV,'agenda/'+agDia.slice(0,7),'agenda/'+t.slice(0,7),'agenda/'+addDia(t,7).slice(0,7),'meses/'+t.slice(0,7),'receber/lista','gastos/'+(gasMes||t.slice(0,7))].concat(tab==='mes'&&relMode==='mes'?Array.from({length:13},(_,i)=>'gastos/'+addMes(mesV,-i)):[]).concat(tab==='gas'?Array.from({length:12},(_,i)=>'gastos/'+addMes(gasMes||t.slice(0,7),-i)):[]).concat(confDia?['agenda/'+confDia.slice(0,7)]:[])));for(const k of Object.keys(subs))if(!need.has(k)){subs[k]();delete subs[k]}need.forEach(watch)}
+function syncWatch(){const t=hoje(),P=periodo(),need=new Set(mesesEntre(P.pa,P.b).map(k=>'meses/'+k).concat(['meses/'+dia.slice(0,7),'meses/'+mesV,'agenda/'+agDia.slice(0,7),'agenda/'+t.slice(0,7),'agenda/'+addDia(t,7).slice(0,7),'meses/'+t.slice(0,7),'receber/lista','gastos/'+(gasMes||t.slice(0,7))].concat(tab==='mes'&&relMode==='mes'?Array.from({length:13},(_,i)=>'gastos/'+addMes(mesV,-i)):[]).concat(tab==='mes'&&relMode==='ano'?Array.from({length:24},(_,i)=>'gastos/'+addMes((anoV||hoje().slice(0,4))+'-12',-i)):[]).concat(tab==='gas'?Array.from({length:12},(_,i)=>'gastos/'+addMes(gasMes||t.slice(0,7),-i)):[]).concat(confDia?['agenda/'+confDia.slice(0,7)]:[])));for(const k of Object.keys(subs))if(!need.has(k)){subs[k]();delete subs[k]}need.forEach(watch)}
 const emptyDoc=()=>({itens:[],dias:{}});
 const normDoc=d=>d?{itens:Array.isArray(d.itens)?d.itens:[],dias:d.dias&&typeof d.dias==='object'?d.dias:{}}:emptyDoc();
 function saveDoc(p,mut){
@@ -369,7 +376,7 @@ function linha(i){const nome=i.t==='e'?(i.cli||''):(i.desc||'');
 function avisoFiado(){const L=docData('receber/lista').itens;if(!L.length)return '';const tot=L.reduce((a,x)=>a+(Number(x.val)||0),0),n=new Set(L.map(x=>norm(x.cli||''))).size;
   return `<details class="fiad2" id="cardrec" data-dobra="fi"${dobras.fi?' open':''}><summary><span><b>Fiado a receber: ${brl(tot)}</b>${n>1?' ('+n+' clientes)':''}</span><span class="ver" aria-hidden="true"></span></summary><div class="fiadl">${listaReceber()}</div></details>`}
 function viewDia(){return avisoBackup()+avisoFiado()+viewDia0()}
-let dobras={fp:false,cx:false,fe:false,fi:false,su:false,fm:false,ct:false};
+let dobras={fp:false,cx:false,fe:false,fi:false,su:false,fm:false,ct:false,dd:false};
 function viewDia0(){
   const mk=dia.slice(0,7),M=mesData(mk),its=M.itens.filter(i=>i.d===dia).sort((a,b)=>(b.h||'').localeCompare(a.h||'')),r=resumo(its),cx=M.dias[dia]||{};
   const ab=Number(cx.ab)||0,gaveta=ab+r.fp.din-r.sfp.din,fc=cx.fc;
@@ -403,10 +410,11 @@ function listaReceber(){const L=docData('receber/lista').itens.slice().sort((a,b
     <div class="aga">${recArm===x.id?['din','pix','deb','cre'].map(k=>`<button class="btn ghost" data-rec="${esc(x.id)}" data-rfp="${k}">${FP[k]}</button>`).join(''):`${f?`<a class="btn wa" href="https://wa.me/${f}?text=${encodeURIComponent(msgCobra(x))}" target="_blank" rel="noopener">Lembrar</a>`:''}<button class="btn in" data-recarm="${esc(x.id)}">Recebi</button>`}</div></div>`}).join('')
    :'<p class="empty">Nenhum valor pendente.</p>'}`}
 /* ---------- relatório ---------- */
-let relMode='sem',semV='',dlNs=null,ultBackup='',bkLoaded=false,restData=null;
+let relMode='sem',anoV='',relSel=null,semV='',dlNs=null,ultBackup='',bkLoaded=false,restData=null;
 const DSL=['dom','seg','ter','qua','qui','sex','sáb'];
 const semIni=d=>addDia(d,-((dObj(d).getDay()+6)%7));
 function periodo(){
+  if(relMode==='ano'){const y=anoV||(anoV=hoje().slice(0,4)),py=String(+y-1);return {a:y+'-01-01',b:y+'-12-31',pa:py+'-01-01',pb:py+'-12-31',nome:'Ano de '+y,ant:'ao ano anterior',dias:Array.from({length:12},(_,k)=>y+'-'+pad(k+1))}}
   if(relMode==='sem'){const a=semV||(semV=semIni(hoje())),b=addDia(a,6);return {a,b,pa:addDia(a,-7),pb:addDia(a,-1),nome:'Semana de '+fmtD(a).slice(0,5)+' a '+fmtD(b).slice(0,5),ant:'à semana anterior',dias:Array.from({length:7},(_,k)=>addDia(a,k))}}
   const [y,m]=mesV.split('-').map(Number),nd=new Date(y,m,0).getDate(),a=mesV+'-01',b=mesV+'-'+pad(nd),pm=addMes(mesV,-1),[py,pmm]=pm.split('-').map(Number);
   return {a,b,pa:pm+'-01',pb:pm+'-'+pad(new Date(py,pmm,0).getDate()),nome:cap(nomeMes(mesV)),ant:'ao mês anterior',dias:Array.from({length:nd},(_,k)=>mesV+'-'+pad(k+1))}}
@@ -490,24 +498,39 @@ function verNota(){const n=gasDraft&&gasDraft.nota;if(!n)return;const u=notaUrl(
   document.body.appendChild(ov)}
 
 function viewMes(){
-  const P=periodo(),I=itensEntre(P.a,P.b),r=resumo(I),t0=hoje(),parcial=P.a<=t0&&t0<=P.b,pbC=parcial?(()=>{const x=addDia(P.pa,diasEntre(P.a,t0));return x<P.pb?x:P.pb})():P.pb,rp=resumo(itensEntre(P.pa,pbC)),tx=taxa(r),lucro=r.e-r.s-tx;
-  const porDia=P.dias.map(d=>I.filter(i=>i.d===d&&i.t==='e'&&i.fp!=='fia').reduce((a,i)=>a+(Number(i.val)||0),0)),mx=Math.max(...porDia,1);
-  const sem=relMode==='sem',cm=sem?null:custoMes(mesV),real=sem?lucro:lucro-cm.contas-cm.prod,dif=r.e-rp.e;
-  const serv=Object.entries(r.serv).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const P=periodo(),I=itensEntre(P.a,P.b),r=resumo(I),t0=hoje(),parcial=P.a<=t0&&t0<=P.b,sem=relMode==='sem',ano=relMode==='ano',mes=relMode==='mes';
+  const pbC=parcial?(ano?(+P.pa.slice(0,4))+t0.slice(4):(()=>{const x=addDia(P.pa,diasEntre(P.a,t0));return x<P.pb?x:P.pb})()):P.pb,rp=resumo(itensEntre(P.pa,pbC)),tx=taxa(r),lucro=r.e-r.s-tx;
+  const meses=ano?P.dias:(mes?[mesV]:[]),cms=meses.map(k=>custoMes(k)),cc=cms.reduce((a,c)=>a+c.contas+c.prod,0),cm=mes?cms[0]:null;
+  const real=lucro-cc,dif=r.e-rp.e;
+  /* barras: cada dia (semana/mês) ou cada mês (ano) */
+  const B=ano?P.dias.map((k,ix)=>{const a=k+'-01',b=k+'-'+pad(new Date(+k.slice(0,4),+k.slice(5,7),0).getDate()),R=resumo(itensEntre(a,b)),c=cms[ix];return {k,lab:MESES[ix],e:R.e,s:R.s+taxa(R)+c.contas+c.prod,n:R.n}})
+    :P.dias.map(d=>{const R=resumo(I.filter(i=>i.d===d));return {k:d,lab:fmtD(d).slice(0,5),e:R.e,s:R.s,n:R.n}});
+  const mx=Math.max(...B.map(x=>x.e),1),sel=relSel!=null&&B[relSel]?B[relSel]:null,nomeB=x=>ano?cap(x.lab):(DSL[dObj(x.k).getDay()]+', '+x.lab);
+  const serv=Object.entries(r.serv).sort((a,b)=>b[1]-a[1]).slice(0,6),est=ano?'neste ano':sem?'nesta semana':'neste mês';
+  const atual=sem?P.a===semIni(t0):ano?P.a.slice(0,4)===t0.slice(0,4):mesV===t0.slice(0,7);
+  const lista=B.filter(x=>x.e||x.s||x.n);
   return `<section class="hero">
-   <div class="seg two" role="tablist"><button data-rel="sem" aria-pressed="${sem}">Semana</button><button data-rel="mes" aria-pressed="${!sem}">Mês</button></div>
+   <div class="seg three" role="tablist"><button data-rel="sem" aria-pressed="${sem}">Semana</button><button data-rel="mes" aria-pressed="${mes}">Mês</button><button data-rel="ano" aria-pressed="${ano}">Ano</button></div>
    <div class="daybar"><button class="ib" data-act="rprev" aria-label="Período anterior">‹</button><b style="font-size:18px;flex:1;text-align:center">${esc(P.nome)}</b><button class="ib" data-act="rnext" aria-label="Próximo período">›</button></div>
-   ${(sem?P.a!==semIni(hoje()):mesV!==hoje().slice(0,7))?`<button class="lnk" data-act="ratual" style="justify-self:center">${sem?'Voltar para esta semana':'Voltar para este mês'}</button>`:''}
-   <div class="tot"><div class="lbl">${sem?'Sobrou na semana':'Sobrou no mês'}</div><div class="big num" style="color:${real<0?'var(--bad)':'var(--wine)'}">${brl(real)}</div>
-    <div class="resumo">Entrou <b>${brl(r.e)}</b> · saiu <b>${brl(r.s+tx+(sem?0:cm.contas+cm.prod))}</b><br>${r.n} atendimento${r.n===1?'':'s'}</div>
-    ${rp.e&&r.e?`<p class="note" style="margin:8px 0 0">${dif>=0?`Entrou <b style="color:var(--ok)">${brl(dif)} a mais</b>`:`Entrou <b style="color:var(--bad)">${brl(-dif)} a menos</b>`} que ${sem?'na semana passada':'no mês passado'}${parcial?' (até o mesmo dia)':''}.</p>`:''}</div>
+   ${atual?'':`<button class="lnk" data-act="ratual" style="justify-self:center">${sem?'Voltar para esta semana':ano?'Voltar para este ano':'Voltar para este mês'}</button>`}
+   <div class="tot"><div class="lbl">${sem?'Sobrou na semana':ano?'Sobrou no ano':'Sobrou no mês'}</div><div class="big num" style="color:${real<0?'var(--bad)':'var(--wine)'}">${brl(real)}</div>
+    <div class="resumo">Entrou <b>${brl(r.e)}</b> · saiu <b>${brl(r.s+tx+cc)}</b><br>${r.n} atendimento${r.n===1?'':'s'}</div>
+    ${rp.e&&r.e?`<p class="note" style="margin:8px 0 0">${dif>=0?`Entrou <b style="color:var(--ok)">${brl(dif)} a mais</b>`:`Entrou <b style="color:var(--bad)">${brl(-dif)} a menos</b>`} que ${sem?'na semana passada':ano?'no ano passado':'no mês passado'}${parcial?' (até o mesmo dia)':''}.</p>`:''}</div>
   </section>
-  ${!sem&&(cm.contas||cm.prod||tx)?`<details class="card dobra" data-dobra="ct" style="margin-top:16px"${dobras.ct?' open':''}><summary><span><b>O que saiu além do caixa</b><small>Da aba Contas e compras${tx?' e taxas do cartão':''}</small></span></summary>
-   <div class="bars">${cm.contasL.map(g=>`<div class="b"><span>${esc(g.tipo)}</span><span>${fmtD(g.d).slice(0,5)}</span><span class="v s">− ${brl(g.val)}</span></div>`).join('')}
-   ${cm.parcelas.map(x=>`<div class="b"><span>Produtos</span><span>parcela ${x.k}/${x.n}</span><span class="v s">− ${brl(x.v)}</span></div>`).join('')}
+  ${!sem&&(cc||tx)?`<details class="card dobra" data-dobra="ct" style="margin-top:16px"${dobras.ct?' open':''}><summary><span><b>O que saiu além do caixa</b><small>${ano?`Contas e compras do ano: ${brl(cc)}`:'Da aba Contas e compras'}${tx?' e taxas do cartão':''}</small></span></summary>
+   <div class="bars">${mes?cm.contasL.map(g=>`<div class="b"><span>${esc(g.tipo)}</span><span>${fmtD(g.d).slice(0,5)}</span><span class="v s">− ${brl(g.val)}</span></div>`).join('')+cm.parcelas.map(x=>`<div class="b"><span>Produtos</span><span>parcela ${x.k}/${x.n}</span><span class="v s">− ${brl(x.v)}</span></div>`).join(''):`<div class="b"><span>Contas e compras</span><span>12 meses</span><span class="v s">− ${brl(cc)}</span></div>`}
    ${tx?`<div class="b"><span>Taxas</span><span>maquininha</span><span class="v s">− ${brl(tx)}</span></div>`:''}</div></details>`:''}
-  <section class="card" style="margin-top:16px"><h2>Quanto entrou por dia</h2><div class="cols" aria-hidden="true">${porDia.map((v,k)=>`<div class="${v?'':'z'}" style="height:${(v/mx*100).toFixed(1)}%" title="${fmtD(P.dias[k])}: ${brl(v)}"></div>`).join('')}</div>
-    ${sem?`<div class="axis">${P.dias.map(d=>`<span style="flex:1;text-align:center">${DSL[dObj(d).getDay()]}<br>${fmtD(d).slice(0,2)}</span>`).join('')}</div>`:`<div class="axis"><span>1</span><span>${Math.ceil(P.dias.length/2)}</span><span>${P.dias.length}</span></div>`}</section>
+  <section class="card" style="margin-top:16px"><h2>${ano?'Quanto entrou por mês':'Quanto entrou por dia'}</h2>
+   <p class="note" style="margin-top:0">Toque numa barra para ver o valor.</p>
+   <div class="cols cols2">${B.map((x,k)=>`<button type="button" data-rsel="${k}" class="${x.e?'':'z'}${relSel===k?' on':''}" aria-label="${esc(nomeB(x))}: ${brl(x.e)}"><i style="height:${(x.e/mx*100).toFixed(1)}%"></i></button>`).join('')}</div>
+   ${sem?`<div class="axis">${B.map(x=>`<span style="flex:1;text-align:center">${DSL[dObj(x.k).getDay()]}<br>${x.lab.slice(0,2)}</span>`).join('')}</div>`
+    :ano?`<div class="axis">${B.map(x=>`<span style="flex:1;text-align:center">${x.lab.slice(0,3)}</span>`).join('')}</div>`
+    :`<div class="axis"><span>1</span><span>${Math.ceil(B.length/2)}</span><span>${B.length}</span></div>`}
+   ${sel?`<div class="selbox"><b>${esc(nomeB(sel))}</b><br>Entrou <b>${brl(sel.e)}</b>${sel.s?` · saiu <b>${brl(sel.s)}</b>`:''} · ${sel.n} atendimento${sel.n===1?'':'s'}${ano?`<br><button type="button" class="lnk" data-rmes="${sel.k}">Ver ${esc(sel.lab)} dia a dia ›</button>`:''}</div>`:''}
+   ${lista.length?(ano?`<h3 class="subt">Mês a mês</h3>`:`<details class="ddd"${dobras.dd?' open':''} data-dobra="dd"><summary>Ver ${sem?'os dias':'dia a dia'} (${lista.length} ${lista.length===1?'dia':'dias'} com movimento)</summary>`)
+     +`<div class="tab2"><div class="tr th"><span>${ano?'Mês':'Dia'}</span><span>Entrou</span><span>Sobrou</span></div>${lista.map(x=>`<${ano?`button type="button" data-rmes="${x.k}"`:'div'} class="tr"><span>${esc(ano?cap(x.lab):nomeB(x))}${ano?' ›':''}</span><span>${brl(x.e)}</span><span class="${x.e-x.s<0?'neg':''}">${brl(x.e-x.s)}</span></${ano?'button':'div'}>`).join('')}</div>`
+     +(!ano&&cc?`<p class="note">Contas e compras (${brl(cc)}) não entram dia a dia, só no total do mês.</p>`:'')+(ano?'':'</details>'):`<p class="empty">Nada lançado ${est}.</p>`}
+  </section>
   <section class="card" style="margin-top:16px"><h2>Serviços que mais deram dinheiro</h2>${serv.length?bars(Object.fromEntries(serv.map(([k,v])=>[k+' ('+r.qt[k]+'x)',v]))):'<p class="empty">Nada lançado neste período.</p>'}</section>
   <p style="text-align:center;margin:16px 0 0"><button class="lnk" data-act="csvdl">Baixar planilha para o contador</button></p><div id="csvbox"></div>`}
 function csvTexto(){const P=periodo(),I=itensEntre(P.a,P.b);return ['data;hora;tipo;servico/descricao;cliente;forma;categoria;valor'].concat(I.slice().sort((x,y)=>(x.d+x.h).localeCompare(y.d+y.h)).map(i=>
@@ -831,6 +854,7 @@ const AJUDA=[
  ['Confirmar o horário pelo WhatsApp',['Na Agenda, toque em <b>WhatsApp</b> no cartão da cliente.','O WhatsApp abre com a mensagem pronta. É só enviar.','Quando ela responder, toque em <b>Mais opções</b> e em <b>Confirmou</b>.']],
  ['A cliente agendada chegou',['Depois de atender, na Agenda toque em <b>Atendida → caixa</b>.','O lançamento abre já com a cliente e o serviço. Confira o valor, escolha o pagamento e salve.','Ela sai da lista do dia e o valor entra no Caixa.']],
  ['Ver as clientes',['Em <b>Clientes</b> estão todas. Para achar uma, escreva o nome em "Procurar". Toque nela para ver a ficha.','Em cima aparecem as aniversariantes da semana e "Faz tempo que não vem": quem não aparece há mais de 30 dias. O WhatsApp já abre com a mensagem pronta.']],
+ ['Ver quanto o salão ganhou',['Toque em <b>Relatório</b> e escolha <b>Semana</b>, <b>Mês</b> ou <b>Ano</b>. As setas trocam o período.','O número grande é quanto sobrou. Embaixo, quanto entrou e quanto saiu.','Toque numa barra do gráfico para ver o valor daquele dia (ou mês). Em "Ver dia a dia" aparece a lista.','No <b>Ano</b>, a lista "Mês a mês" compara os meses. Toque num mês para ver ele dia a dia.']],
  ['Guardar a cópia de segurança',['Os lançamentos ficam só neste celular. Se o celular quebrar ou for perdido, a cópia salva tudo.','Toque em <b>Ajustes</b> e em <b>Guardar cópia agora</b>.','Escolha o WhatsApp e mande para você mesma (o contato que tem "Você").','Faça uma vez por semana. O app lembra quando estiver na hora.']],
  ['Muito importante',['Abra o app sempre pelo ícone <b>Toda Bonita</b> da tela do celular, não pelo navegador.','Não apague o ícone: os lançamentos ficam guardados nele.','Ficou com dúvida? Fale com quem instalou o app para você.']]
 ];
@@ -948,7 +972,9 @@ document.addEventListener('click',e=>{
   if(b.dataset.rmf){lerFicha();fichaDraft.formulas=(fichaDraft.formulas||[]).filter(f=>f.id!==b.dataset.rmf);if(clientes[fichaDraft.id])salvarFicha(true);else{$('#app').dataset.v='';render()}toast('Fórmula removida');return}
   if(b.dataset.aedit){const a=agData(b.dataset.ad.slice(0,7)).itens.find(x=>x.id===b.dataset.aedit);if(a)abrir('a',a);return}
   if(b.dataset.gas){const g=gasData(b.dataset.gm).itens.find(x=>x.id===b.dataset.gas);if(g)abrirGas(g);return}
-  if(b.dataset.rel){relMode=b.dataset.rel;syncWatch();render();return}
+  if(b.dataset.rel){relMode=b.dataset.rel;relSel=null;syncWatch();render();return}
+  if(b.dataset.rsel!=null){const k=+b.dataset.rsel;relSel=relSel===k?null:k;render();return}
+  if(b.dataset.rmes){relMode='mes';mesV=b.dataset.rmes;relSel=null;syncWatch();render();scrollTo(0,0);return}
   if(b.dataset.cfd){confDia=b.dataset.cfd;syncWatch();render();return}
   if(b.dataset.agd){agDia=b.dataset.agd;syncWatch();render();return}
   if(b.dataset.ast){const a=agData(b.dataset.ad.slice(0,7)).itens.find(x=>x.id===b.dataset.aid);if(!a)return;const s=b.dataset.ast;
@@ -998,9 +1024,9 @@ document.addEventListener('click',e=>{
    del:()=>{if(!delArm){delArm=true;b.textContent='Confirmar exclusão';return}const id=form.id,m=(form.origD||form.d).slice(0,7),tp=form.t,it0=(docData((tp==='a'?'agenda/':'meses/')+m).itens||[]).find(i=>i.id===id),rc0=form.fpOrig==='fia'?(docData('receber/lista').itens||[]).find(x=>x.id===id):null,cc0=tp==='e'&&form.cli?findCli(form.cli):null,vi0=cc0?(cc0.visitas||[]).find(v=>v.id===id):null;if(form.t==='e'&&form.cli)rmVisita(form.cli,id);if(form.fpOrig==='fia')saveDoc('receber/lista',R=>{R.itens=R.itens.filter(x=>x.id!==id)});(form.t==='a'?saveAg:saveMes)(m,M=>{M.itens=M.itens.filter(i=>i.id!==id)});fechar();desfazer(tp==='a'?'Agendamento excluído.':'Lançamento excluído.',it0&&(()=>{(tp==='a'?saveAg:saveMes)(m,M=>{if(!M.itens.some(i=>i.id===id))M.itens.push(clone(it0))});if(rc0)saveDoc('receber/lista',R=>{if(!R.itens.some(x=>x.id===id))R.itens.push(clone(rc0))});if(vi0&&cc0){const c=clientes[cc0.id];if(c){const x=clone(c);x.visitas=(x.visitas||[]).filter(v=>v.id!==id).concat([clone(vi0)]);saveCli(x)}}toast('Pronto, voltou como estava.')}))},
    dprev:()=>{dia=addDia(dia,-1);syncWatch();render()},dnext:()=>{dia=addDia(dia,1);syncWatch();render()},dhoje:()=>{dia=hoje();syncWatch();render()},
    mprev:()=>{mesV=addMes(mesV,-1);syncWatch();render()},mnext:()=>{mesV=addMes(mesV,1);syncWatch();render()},
-   rprev:()=>{if(relMode==='sem')semV=addDia(periodo().a,-7);else mesV=addMes(mesV,-1);syncWatch();render()},
-   rnext:()=>{if(relMode==='sem')semV=addDia(periodo().a,7);else mesV=addMes(mesV,1);syncWatch();render()},
-   ratual:()=>{semV=semIni(hoje());mesV=hoje().slice(0,7);syncWatch();render()},
+   rprev:()=>{relSel=null;if(relMode==='sem')semV=addDia(periodo().a,-7);else if(relMode==='ano')anoV=String(+periodo().a.slice(0,4)-1);else mesV=addMes(mesV,-1);syncWatch();render()},
+   rnext:()=>{relSel=null;if(relMode==='sem')semV=addDia(periodo().a,7);else if(relMode==='ano')anoV=String(+periodo().a.slice(0,4)+1);else mesV=addMes(mesV,1);syncWatch();render()},
+   ratual:()=>{relSel=null;semV=semIni(hoje());mesV=hoje().slice(0,7);anoV=hoje().slice(0,4);syncWatch();render()},
    csvdl:async()=>{const txt='\ufeff'+csvTexto(),P=periodo();if(!dlNs){toast('Use “Copiar” e cole numa planilha.');return}
      try{await dlNs.save({filename:'toda-bonita-'+(relMode==='sem'?'semana-'+P.a:'mes-'+mesV)+'.csv',data:txt});toast('Planilha salva')}catch(e){if(!(e&&e.code==='declined'))toast('Não foi possível salvar. Use “Copiar”.')}},
    backup:()=>fazerBackup(),
@@ -1060,7 +1086,7 @@ render();
 setStatus('Conectando…');
 {let ultHoje=hoje();const virou=()=>{const t=hoje();if(t===ultHoje)return;if(dia===ultHoje)dia=t;if(agDia===ultHoje)agDia=t;if(mesV===ultHoje.slice(0,7))mesV=t.slice(0,7);ultHoje=t;syncWatch();$('#app').dataset.v='';render()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){virou();checaVersao()}});setInterval(virou,60000);setTimeout(checaVersao,3000)}
-const VERSAO='2026-12-06h';let avisouVersao=false;
+const VERSAO='2026-12-06i';let avisouVersao=false;
 async function checaVersao(){if(avisouVersao||!/^https?:/.test(location.protocol))return;
   try{const r=await fetch(location.pathname,{cache:'reload'});const t=await r.text();const m=/const VERSAO='([^']+)'/.exec(t);
     if(m&&m[1]!==VERSAO){avisouVersao=true;const d=document.createElement('div');d.className='novaver';d.innerHTML='<b>Tem uma versão nova do app.</b><button class="btn in sm" id="btnatual">Atualizar agora</button>';document.body.appendChild(d);
