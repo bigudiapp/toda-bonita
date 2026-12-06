@@ -751,7 +751,7 @@ function cardsRelacionamento(){
   const rowS=({c,v})=>{const f=fone(c.tel),dd=diasEntre(v.d,t);
     return `<div class="row" style="cursor:default"><span class="d" data-cli="${esc(c.id)}" role="button" tabindex="0" style="cursor:pointer"><b>${nomeAp(c)}</b><span>Última visita ${fmtD(v.d)} (${dd} dias) · ${esc(semTam(v.desc)||'atendimento')}</span></span>${f?`<a class="btn wa" href="https://wa.me/${f}?text=${encodeURIComponent(msgSum(c,addDia(t,Number(M().sval)||30)))}" target="_blank" rel="noopener" data-sum="${esc(c.id)}">WhatsApp</a>`:'<span class="note">sem WhatsApp</span>'}</div>`};
   return (an.length?`<section class="card" style="margin-top:16px"><h2>Aniversário</h2><p class="note" style="margin-top:0">No dia, mande os parabéns pelo WhatsApp. A mensagem já vai com o presente: ${esc(M().brinde)}.</p>${an.map(rowA).join('')}</section>`:'')
-   +(su.length?`<details class="card dobra" data-dobra="su" style="margin-top:16px"${dobras.su?' open':''}><summary><span><b>Faz tempo que não vem (${su.length})</b><small>Chame de volta pelo WhatsApp</small></span></summary><p class="note">Clientes que não vêm há mais de ${Number(M().sum)||30} dias. O WhatsApp abre com a mensagem pronta.</p>${su.slice(0,30).map(rowS).join('')}${su.length>30?`<p class="note">e mais ${su.length-30}…</p>`:''}</details>`:'')}
+   +(Object.keys(clientes).length?(su.length?`<details class="card dobra" data-dobra="su" style="margin-top:16px"${dobras.su?' open':''}><summary><span><b>Faz tempo que não vem (${su.length})</b><small>Chame de volta pelo WhatsApp</small></span></summary><p class="note">Clientes que não vêm há mais de ${Number(M().sum)||30} dias. O WhatsApp abre com a mensagem pronta.</p>${su.slice(0,30).map(rowS).join('')}${su.length>30?`<p class="note">e mais ${su.length-30}…</p>`:''}</details>`:`<section class="card" style="margin-top:16px"><b>Faz tempo que não vem (0)</b><p class="note" style="margin:4px 0 0">Nenhuma cliente sumida. Quem passar de ${Number(M().sum)||30} dias sem vir aparece aqui, com o WhatsApp pronto para chamar de volta.</p></section>`):'')}
 function pintaBrinde(){const el=$('#fbrinde');if(!el)return;if(!form||form.t==='s'){el.innerHTML='';return}
   const fT=$('#ftel'),nmA=$('#fcli').value.trim();
   if(form.telAuto&&fT.value===form.telAuto){const bn=findCli(nmA,'');if(!bn||fmtTel(bn.tel)!==form.telAuto){if(form.tel&&fmtTel(form.tel)===form.telAuto)form.tel='';fT.value='';form.telAuto=''}}
@@ -1091,7 +1091,7 @@ render();
 setStatus('Conectando…');
 {let ultHoje=hoje();const virou=()=>{const t=hoje();if(t===ultHoje)return;if(dia===ultHoje)dia=t;if(agDia===ultHoje)agDia=t;if(mesV===ultHoje.slice(0,7))mesV=t.slice(0,7);ultHoje=t;syncWatch();$('#app').dataset.v='';render()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){virou();checaVersao()}});setInterval(virou,60000);setTimeout(checaVersao,3000)}
-const VERSAO='2026-12-06j';let avisouVersao=false;
+const VERSAO='2026-12-06k';let avisouVersao=false;
 async function checaVersao(){if(avisouVersao||!/^https?:/.test(location.protocol))return;
   try{const r=await fetch(location.pathname,{cache:'reload'});const t=await r.text();const m=/const VERSAO='([^']+)'/.exec(t);
     if(m&&m[1]!==VERSAO){avisouVersao=true;const d=document.createElement('div');d.className='novaver';d.innerHTML='<b>Tem uma versão nova do app.</b><button class="btn in sm" id="btnatual">Atualizar agora</button>';document.body.appendChild(d);
