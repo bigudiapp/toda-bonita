@@ -271,7 +271,7 @@ h2{font-size:25px}
     <button role="tab" data-tab="dia" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h3"/></svg>Caixa</button>
     <button role="tab" data-tab="ag" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agenda</button>
     <button role="tab" data-tab="cli" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>Clientes</button>
-    <button role="tab" data-tab="gas" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Gastos</button>
+    <button role="tab" data-tab="gas" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Contas e compras</button>
     <button role="tab" data-tab="mes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/></svg>Relatório</button>
   </nav>
 </header>
@@ -381,7 +381,7 @@ function viewDia0(){
    :`<div class="tot"><div class="lbl">${ehHoje?'Hoje entrou':'Entrou neste dia'}</div><div class="big num">${brl(r.e)}</div>
     <div class="resumo">${r.n} atendimento${r.n===1?'':'s'}${r.s?` · saiu ${brl(r.s)} · sobrou <b>${brl(sobrou)}</b>`:''}${r.fp.din||ab?`<br>Em dinheiro na gaveta: <b>${brl(gaveta)}</b>`:''}</div></div>`}
    <button class="btn in btnmain" data-act="novo-e">+ Lançar atendimento</button>
-   <button class="btn ghost btnsec" data-act="novo-s">− Lançar saída (gasto do caixa)</button>
+   <button class="btn ghost btnsec" data-act="novo-s">− Tirou dinheiro do caixa</button>
   </section>
   ${pu?'':`<div class="grid">
    <section class="card"><h2>Lançamentos do dia</h2>${its.length?its.map(linha).join('')+'<p class="note" style="margin-top:10px">Errou? Toque no lançamento para corrigir ou excluir.</p>':'<p class="empty">Nenhum lançamento neste dia.</p>'}</section>
@@ -431,24 +431,24 @@ function cardReal(lucro,cm,real){
    ${cm.contasL.map(g=>`<div class="b"><span>${esc(g.tipo)}</span><span>${esc(g.loja||'')} · ${fmtD(g.d).slice(0,5)}</span><span class="v s">− ${brl(g.val)}</span></div>`).join('')}
    ${cm.parcelas.map(x=>`<div class="b"><span>Produtos</span><span>${esc(x.g.loja||'compra')} de ${fmtD(x.g.d).slice(0,5)} · parcela ${x.k}/${x.n}</span><span class="v s">− ${brl(x.v)}</span></div>`).join('')}
    <div class="b" style="border-top:1px solid var(--line);padding-top:8px"><b>Lucro real</b><span></span><b class="v" style="color:${real<0?'var(--bad)':'var(--wine)'}">${brl(real)}</b></div></div>
-   ${!cm.contasL.length&&!cm.parcelas.length?'<p class="note">Nenhum gasto da aba Gastos neste mês.</p>':''}</section>`}
+   ${!cm.contasL.length&&!cm.parcelas.length?'<p class="note">Nada lançado em Contas e compras neste mês.</p>':''}</section>`}
 function viewGas(){if(gasDraft)return viewGasForm();
   const mk=gasMes||(gasMes=hoje().slice(0,7)),L=gasData(mk).itens.slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))),tot=L.reduce((a,g)=>a+(Number(g.val)||0),0),porT={},cm=custoMes(mk);
   L.forEach(g=>{const t=g.tipo||'Outros';porT[t]=(porT[t]||0)+(Number(g.val)||0)});
-  return `<section class="hero"><h2 style="margin:0;font-size:28px">Gastos</h2>
+  return `<section class="hero"><h2 style="margin:0;font-size:28px">Contas e compras</h2><p class="note" style="margin:0">Aluguel, luz, água, internet e produtos da distribuidora. Não mexe no caixa do dia: entra só no relatório do mês.</p>
    <div class="daybar"><button class="ib" data-act="gprev" aria-label="Mês anterior">‹</button><b style="flex:1;text-align:center;font-size:17px">${esc(cap(nomeMes(mk)))}</b><button class="ib" data-act="gnext" aria-label="Próximo mês">›</button></div>
    <div><div class="lbl">Total pago no mês (produtos e contas)</div><div class="big num">${brl(tot)}</div>
-   <div class="note">${L.length} lançamento${L.length===1?'':'s'} · no lucro do mês entram ${brl(cm.contas)} de contas + ${brl(cm.prod)} de parcelas de produtos</div></div>
-   <button class="btn in" data-act="novogas">+ Novo gasto</button></section>
+   ${L.length?`<div class="note">${L.length} lançamento${L.length===1?'':'s'}</div>`:''}</div>
+   <button class="btn in" data-act="novogas">+ Nova conta ou compra</button></section>
   <div class="grid"><section class="card"><h2>Lançamentos</h2>${L.length?L.map(g=>{const n=parseInt(g.meses)||1;
     return `<div class="row" data-gas="${esc(g.id)}" data-gm="${esc(mk)}" role="button" tabindex="0"><span class="h" style="width:46px">${fmtD(g.d).slice(0,5)}</span><span class="d"><b>${esc(g.loja||g.tipo)}</b><span>${esc(g.tipo)}${g.tipo==='Produtos'&&n>1?` · ${n} meses (${brl(g.val/n)}/mês)`:''}${g.desc?' · '+esc(String(g.desc).slice(0,60)):''}</span></span><span class="v s">${brl(g.val)}</span></div>`}).join('')
-    :'<p class="empty">Nenhum gasto neste mês. Toque em “+ Novo gasto” para registrar uma compra ou conta.</p>'}</section>
+    :'<p class="empty">Nada lançado neste mês. Toque em “+ Nova conta ou compra” quando pagar uma conta ou comprar produtos.</p>'}</section>
   <div style="display:grid;gap:16px"><section class="card"><h2>Por tipo</h2>${bars(porT,'o')}</section>
-  <section class="card"><h2>Como entra no relatório</h2><p class="note" style="margin-top:0">Esses gastos <b>não</b> aparecem no relatório da semana. No relatório do mês, as contas (luz, água…) entram inteiras no mês em que foram pagas, e cada compra de produtos é dividida pelos meses que vai durar.</p></section></div></div>`}
+</div></div>`}
 const podeNota=()=>!!assetsNs||local;
 function viewGasForm(){const g=gasDraft,url=notaUrl(g.nota);
-  return `<form id="gform" autocomplete="off" novalidate><section class="hero"><div class="daybar"><button type="button" class="ib" data-act="gasvolta">‹ Gastos</button></div>
-   <h2 style="margin:0;font-size:28px">${g.novo?'Novo gasto':'Editar gasto'}</h2>
+  return `<form id="gform" autocomplete="off" novalidate><section class="hero"><div class="daybar"><button type="button" class="ib" data-act="gasvolta">‹ Contas e compras</button></div>
+   <h2 style="margin:0;font-size:28px">${g.novo?'Nova conta ou compra':'Editar conta ou compra'}</h2>
    <div class="f"><span class="lbl">Tipo</span><div class="chips">${GTIPOS.map(t=>`<label class="tk"><input type="radio" name="tipo" value="${esc(t)}"${g.tipo===t?' checked':''}> ${esc(t)}</label>`).join('')}</div></div>
    <div class="two"><label class="f"><span class="lbl">Data</span><input class="inp" type="date" name="d" value="${esc(g.d)}"></label><label class="f"><span class="lbl">Valor total (R$)</span><input class="inp" name="val" inputmode="decimal" value="${g.val?esc(String(g.val).replace('.',',')):''}" placeholder="0,00"></label></div>
    <label class="f"><span class="lbl">Loja ou empresa</span><input class="inp" name="loja" value="${esc(g.loja||'')}" placeholder="Ex.: Distribuidora, Enel, Sabesp"></label>
@@ -502,7 +502,7 @@ function viewMes(){
     <div class="resumo">Entrou <b>${brl(r.e)}</b> · saiu <b>${brl(r.s+tx+(sem?0:cm.contas+cm.prod))}</b><br>${r.n} atendimento${r.n===1?'':'s'}</div>
     ${rp.e&&r.e?`<p class="note" style="margin:8px 0 0">${dif>=0?`Entrou <b style="color:var(--ok)">${brl(dif)} a mais</b>`:`Entrou <b style="color:var(--bad)">${brl(-dif)} a menos</b>`} que ${sem?'na semana passada':'no mês passado'}${parcial?' (até o mesmo dia)':''}.</p>`:''}</div>
   </section>
-  ${!sem&&(cm.contas||cm.prod||tx)?`<details class="card dobra" data-dobra="ct" style="margin-top:16px"${dobras.ct?' open':''}><summary><span><b>O que saiu além do caixa</b><small>Contas e produtos da aba Gastos${tx?' e taxas do cartão':''}</small></span></summary>
+  ${!sem&&(cm.contas||cm.prod||tx)?`<details class="card dobra" data-dobra="ct" style="margin-top:16px"${dobras.ct?' open':''}><summary><span><b>O que saiu além do caixa</b><small>Da aba Contas e compras${tx?' e taxas do cartão':''}</small></span></summary>
    <div class="bars">${cm.contasL.map(g=>`<div class="b"><span>${esc(g.tipo)}</span><span>${fmtD(g.d).slice(0,5)}</span><span class="v s">− ${brl(g.val)}</span></div>`).join('')}
    ${cm.parcelas.map(x=>`<div class="b"><span>Produtos</span><span>parcela ${x.k}/${x.n}</span><span class="v s">− ${brl(x.v)}</span></div>`).join('')}
    ${tx?`<div class="b"><span>Taxas</span><span>maquininha</span><span class="v s">− ${brl(tx)}</span></div>`:''}</div></details>`:''}
@@ -825,7 +825,8 @@ const AJUDA=[
  ['Lançar um atendimento',['No Caixa, toque em <b>+ Lançar atendimento</b>.','Toque no serviço (e no tamanho do cabelo, se pedir). Pode escolher mais de um.','Escreva o nome da cliente. Se ela já é cadastrada, toque no nome que aparecer: o WhatsApp dela já vem salvo. Só cliente nova precisa dar o número.','Escolha como ela pagou (Dinheiro, Pix, Débito, Crédito ou Fiado) e toque em <b>Salvar</b>.']],
  ['A cliente vai pagar depois (fiado)',['Lance o atendimento normal e, no pagamento, escolha <b>Fiado</b>.','No alto do Caixa aparece "Fiado a receber". Toque em <b>Ver</b> para ver quem deve.','<b>Lembrar</b> abre o WhatsApp com uma mensagem pronta para a cliente.','Quando ela pagar, toque em <b>Recebi</b> e escolha como pagou. O valor entra no caixa do dia.']],
  ['Errei um lançamento',['Em "Lançamentos do dia", toque no lançamento errado.','Corrija o que precisar e toque em <b>Salvar</b>.','Para apagar, toque em <b>Excluir</b> e depois em <b>Confirmar exclusão</b>.','Apagou sem querer? Toque em <b>Desfazer</b> na barra que aparece embaixo (fica alguns segundos).']],
- ['Lançar um gasto do caixa',['No Caixa, toque em <b>− Lançar saída</b>.','Escolha o tipo (Lanche, Descartáveis...), o valor e de onde saiu o dinheiro.','Toque em <b>Salvar</b>. O valor sai do "sobrou" do dia.']],
+ ['Tirei dinheiro do caixa',['No Caixa, toque em <b>− Tirou dinheiro do caixa</b>.','Escolha o tipo (Lanche, Descartáveis...), o valor e de onde saiu o dinheiro.','Toque em <b>Salvar</b>. O valor sai do "sobrou" do dia.']],
+ ['Paguei uma conta ou comprei produtos',['Aluguel, luz, água, internet e compras na distribuidora não saem do caixa do dia.','Toque em <b>Contas e compras</b> e depois em <b>+ Nova conta ou compra</b>.','Escolha o tipo, o valor e a data. Em produtos, diga quantos meses eles vão durar: o valor é dividido nos meses.','Isso entra só no relatório do mês. Não lance a mesma coisa nos dois lugares.']],
  ['Marcar um horário',['Vá em <b>Agenda</b> e toque em <b>+ Marcar horário</b>.','Escreva o nome da cliente (ou toque em "Escolher da lista"), o dia, a hora e o serviço.','Se já houver cliente perto daquele horário, o app avisa em vermelho.','Toque em <b>Salvar</b>.']],
  ['Confirmar o horário pelo WhatsApp',['Na Agenda, toque em <b>WhatsApp</b> no cartão da cliente.','O WhatsApp abre com a mensagem pronta. É só enviar.','Quando ela responder, toque em <b>Mais opções</b> e em <b>Confirmou</b>.']],
  ['A cliente agendada chegou',['Depois de atender, na Agenda toque em <b>Atendida → caixa</b>.','O lançamento abre já com a cliente e o serviço. Confira o valor, escolha o pagamento e salve.','Ela sai da lista do dia e o valor entra no Caixa.']],
@@ -880,13 +881,13 @@ function pintaAgDia(){const el=$('#fagdia');if(!el)return;if(!form||form.t!=='a'
    +(P.length?`<br><span class="perto">Atenção: ${P.map(x=>{const n=esc(String(x.nome||'').split(' ')[0]);return fimAg(x)?`${n} está marcada das ${esc(x.h)} às ${fimAg(x)}`:`${n} está marcada às ${esc(x.h)}`}).join('; ')}${form.dur>0||P.some(x=>x.dur>0)?' (os horários se cruzam).':' (menos de 1 hora de diferença).'}</span>`:'');
 }
 function pintaForm(){setTimeout(pintaBrinde,0);setTimeout(pintaAgDia,0);setTimeout(pintaDur,0);{const cb=$('#fclibox'),tb=$('#ftelbox'),fb=$('#fbrinde');const L=fb?[cb,tb,fb]:[cb,tb];if(form&&form.t==='a'){$('#fsvcbox').before(...L)}else{$('#fvalbox').before(...L)}}if(form&&form.t==='s')$('#fsug').innerHTML='';
-  const e=form.t!=='s',A=form.t==='a';$('#ftit').textContent=A?(form.novo?'Novo agendamento':'Editar agendamento'):(form.novo?'Nova ':'Editar ')+(e?'entrada':'saída');
-  $('#ftipo').style.display=A?'none':'';$('#ftelbox').style.display=(A||form.t==='e')?'':'none';$('#ftelbox .lbl').textContent=A?'WhatsApp da cliente (com DDD)':'WhatsApp da cliente (opcional, com DDD)';$('#fhorabox').style.display=A?'':'none';
+  const e=form.t!=='s',A=form.t==='a';$('#ftit').textContent=A?(form.novo?'Novo agendamento':'Editar agendamento'):(e?(form.novo?'Novo atendimento':'Editar atendimento'):(form.novo?'Tirou dinheiro do caixa':'Editar saída do caixa'));
+  $('#ftipo').style.display='none';$('#ftelbox').style.display=(A||form.t==='e')?'':'none';$('#ftelbox .lbl').textContent=A?'WhatsApp da cliente (com DDD)':'WhatsApp da cliente (opcional, com DDD)';$('#fhorabox').style.display=A?'':'none';
   $('#fvalbox').style.display=A?'none':'';$('#ffpbox').style.display=A?'none':'';$('#fclil').textContent=A?'Nome da cliente':'Cliente (opcional)';
   $('#ftipo').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===form.t));
   if(form.t==='s'&&form.fp==='fia')form.fp='';$('#ffp [data-fp=fia]').style.display=form.t==='e'?'':'none';
   $('#ffp').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fp===form.fp));
-  $('#fchipl').textContent=e?'Serviços (toque em um ou mais)':'Saída do caixa (produtos e contas vão na aba Gastos)';
+  $('#fchipl').textContent=e?'Serviços (toque em um ou mais)':'Dinheiro que saiu do caixa (lanche, descartáveis...). Conta de luz, aluguel ou compra na distribuidora? Lance em Contas e compras.';
   $('#fdescl').textContent=e?'Outro serviço (se não estiver nos botões)':'Descrição (opcional)';$('#fdescbox').style.display=e&&form.sel.length?'none':'';$('#fclibox').style.display=e?'':'none';
   const chip=([s,k])=>{const on=form.sel.find(x=>x.k===k),ab=form.open===k&&!on;return `<button class="chip${ab?' abr':''}" data-chip="${k}" aria-pressed="${!!on}">${on?'✓ ':''}${esc(s.n)}${on&&on.t?' '+esc(on.t):''}${s.tams&&!on?' ▾':(on&&on.p?`<small>${brl(on.p)}</small>`:(s.p?`<small>${brl(s.p)}</small>`:''))}${on?'<span class="xch" aria-hidden="true">✕</span>':''}</button>`};
   const L=cfg.servicos.map((s,k)=>[s,k]),so=form.open!=null?cfg.servicos[form.open]:null;
@@ -1059,7 +1060,7 @@ render();
 setStatus('Conectando…');
 {let ultHoje=hoje();const virou=()=>{const t=hoje();if(t===ultHoje)return;if(dia===ultHoje)dia=t;if(agDia===ultHoje)agDia=t;if(mesV===ultHoje.slice(0,7))mesV=t.slice(0,7);ultHoje=t;syncWatch();$('#app').dataset.v='';render()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){virou();checaVersao()}});setInterval(virou,60000);setTimeout(checaVersao,3000)}
-const VERSAO='2026-12-06g';let avisouVersao=false;
+const VERSAO='2026-12-06h';let avisouVersao=false;
 async function checaVersao(){if(avisouVersao||!/^https?:/.test(location.protocol))return;
   try{const r=await fetch(location.pathname,{cache:'reload'});const t=await r.text();const m=/const VERSAO='([^']+)'/.exec(t);
     if(m&&m[1]!==VERSAO){avisouVersao=true;const d=document.createElement('div');d.className='novaver';d.innerHTML='<b>Tem uma versão nova do app.</b><button class="btn in sm" id="btnatual">Atualizar agora</button>';document.body.appendChild(d);
