@@ -100,8 +100,8 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .cols{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line)}
 .cols div{flex:1;background:var(--wine);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
 .cols div.z{background:var(--line)}
-.cols2{gap:1px;height:160px}.cols2 button{flex:1;height:100%;display:flex;align-items:flex-end;background:none;border:0;padding:0 1px;cursor:pointer;min-width:0}
-.cols2 button i{display:block;width:100%;background:var(--wine);opacity:.85;border-radius:4px 4px 0 0;min-height:3px}.cols2 button.z i{background:var(--line);opacity:1}.cols2 button.on i{background:#e0457b;opacity:1}
+.cols2{gap:1px;height:170px;touch-action:pan-y;user-select:none;-webkit-user-select:none}.cols2 button{flex:1;height:100%;display:flex;align-items:flex-end;background:none;border:0;padding:0 1px;cursor:pointer;min-width:0}
+.cols2 button i{display:block;width:100%;background:var(--wine);opacity:.85;border-radius:4px 4px 0 0;min-height:3px}.cols2 button.z i{background:var(--line);opacity:1}.cols2 button.on{background:#fbe6ee;border-radius:4px}.cols2 button.on i{background:#e0457b;opacity:1;min-height:6px}
 .selbox{margin-top:12px;background:#fbe6ee;border:1.5px solid #c25a82;border-radius:12px;padding:12px 14px;font-size:17px;line-height:1.5}
 .seg.three{grid-template-columns:1fr 1fr 1fr}
 .subt{margin:18px 0 6px;font-size:18px}.ddd{margin-top:14px}.ddd>summary{cursor:pointer;color:var(--wine);font-weight:700;font-size:17px;min-height:44px;display:flex;align-items:center}
@@ -410,7 +410,7 @@ function listaReceber(){const L=docData('receber/lista').itens.slice().sort((a,b
     <div class="aga">${recArm===x.id?['din','pix','deb','cre'].map(k=>`<button class="btn ghost" data-rec="${esc(x.id)}" data-rfp="${k}">${FP[k]}</button>`).join(''):`${f?`<a class="btn wa" href="https://wa.me/${f}?text=${encodeURIComponent(msgCobra(x))}" target="_blank" rel="noopener">Lembrar</a>`:''}<button class="btn in" data-recarm="${esc(x.id)}">Recebi</button>`}</div></div>`}).join('')
    :'<p class="empty">Nenhum valor pendente.</p>'}`}
 /* ---------- relatório ---------- */
-let relMode='sem',anoV='',relSel=null,semV='',dlNs=null,ultBackup='',bkLoaded=false,restData=null;
+let relMode='sem',anoV='',relSel=null,arrasto=false,arrastou=false,semV='',dlNs=null,ultBackup='',bkLoaded=false,restData=null;
 const DSL=['dom','seg','ter','qua','qui','sex','sáb'];
 const semIni=d=>addDia(d,-((dObj(d).getDay()+6)%7));
 function periodo(){
@@ -521,15 +521,16 @@ function viewMes(){
    <div class="bars">${mes?cm.contasL.map(g=>`<div class="b"><span>${esc(g.tipo)}</span><span>${fmtD(g.d).slice(0,5)}</span><span class="v s">− ${brl(g.val)}</span></div>`).join('')+cm.parcelas.map(x=>`<div class="b"><span>Produtos</span><span>parcela ${x.k}/${x.n}</span><span class="v s">− ${brl(x.v)}</span></div>`).join(''):`<div class="b"><span>Contas e compras</span><span>12 meses</span><span class="v s">− ${brl(cc)}</span></div>`}
    ${tx?`<div class="b"><span>Taxas</span><span>maquininha</span><span class="v s">− ${brl(tx)}</span></div>`:''}</div></details>`:''}
   <section class="card" style="margin-top:16px"><h2>${ano?'Quanto entrou por mês':'Quanto entrou por dia'}</h2>
-   <p class="note" style="margin-top:0">Toque numa barra para ver o valor.</p>
+   <p class="note" style="margin-top:0">Toque numa barra${mes?' ou arraste o dedo por cima delas':''} para ver o valor.</p>
    <div class="cols cols2">${B.map((x,k)=>`<button type="button" data-rsel="${k}" class="${x.e?'':'z'}${relSel===k?' on':''}" aria-label="${esc(nomeB(x))}: ${brl(x.e)}"><i style="height:${(x.e/mx*100).toFixed(1)}%"></i></button>`).join('')}</div>
    ${sem?`<div class="axis">${B.map(x=>`<span style="flex:1;text-align:center">${DSL[dObj(x.k).getDay()]}<br>${x.lab.slice(0,2)}</span>`).join('')}</div>`
     :ano?`<div class="axis">${B.map(x=>`<span style="flex:1;text-align:center">${x.lab.slice(0,3)}</span>`).join('')}</div>`
-    :`<div class="axis"><span>1</span><span>${Math.ceil(B.length/2)}</span><span>${B.length}</span></div>`}
+    :`<div class="axis">${B.map((x,k)=>`<span style="flex:1;text-align:center">${[0,4,9,14,19,24].includes(k)||k===B.length-1?k+1:''}</span>`).join('')}</div>`}
    ${sel?`<div class="selbox"><b>${esc(nomeB(sel))}</b><br>Entrou <b>${brl(sel.e)}</b>${sel.s?` · saiu <b>${brl(sel.s)}</b>`:''} · ${sel.n} atendimento${sel.n===1?'':'s'}${ano?`<br><button type="button" class="lnk" data-rmes="${sel.k}">Ver ${esc(sel.lab)} dia a dia ›</button>`:''}</div>`:''}
+   ${ano&&lista.length&&lista.length<3?`<p class="note">O ano vai se completando conforme você lança. Meses sem lançamento ficam vazios.</p>`:''}
    ${lista.length?(ano?`<h3 class="subt">Mês a mês</h3>`:`<details class="ddd"${dobras.dd?' open':''} data-dobra="dd"><summary>Ver ${sem?'os dias':'dia a dia'} (${lista.length} ${lista.length===1?'dia':'dias'} com movimento)</summary>`)
-     +`<div class="tab2"><div class="tr th"><span>${ano?'Mês':'Dia'}</span><span>Entrou</span><span>Sobrou</span></div>${lista.map(x=>`<${ano?`button type="button" data-rmes="${x.k}"`:'div'} class="tr"><span>${esc(ano?cap(x.lab):nomeB(x))}${ano?' ›':''}</span><span>${brl(x.e)}</span><span class="${x.e-x.s<0?'neg':''}">${brl(x.e-x.s)}</span></${ano?'button':'div'}>`).join('')}</div>`
-     +(!ano&&cc?`<p class="note">Contas e compras (${brl(cc)}) não entram dia a dia, só no total do mês.</p>`:'')+(ano?'':'</details>'):`<p class="empty">Nada lançado ${est}.</p>`}
+     +`<div class="tab2"><div class="tr th"><span>${ano?'Mês':'Dia'}</span><span>Entrou</span><span>${ano?'Sobrou':'Sobrou no caixa'}</span></div>${lista.map(x=>`<${ano?`button type="button" data-rmes="${x.k}"`:'div'} class="tr"><span>${esc(ano?cap(x.lab):nomeB(x))}${ano?' ›':''}</span><span>${brl(x.e)}</span><span class="${x.e-x.s<0?'neg':''}">${brl(x.e-x.s)}</span></${ano?'button':'div'}>`).join('')}</div>`
+     +(!ano&&cc?`<p class="note">"Sobrou no caixa" é o que entrou menos o que saiu do caixa naquele dia. Aluguel, luz e produtos (${brl(cc)}) não são de um dia só: entram no total do mês.</p>`:'')+(ano?'':'</details>'):`<p class="empty">Nada lançado ${est}.</p>`}
   </section>
   <section class="card" style="margin-top:16px"><h2>Serviços que mais deram dinheiro</h2>${serv.length?bars(Object.fromEntries(serv.map(([k,v])=>[k+' ('+r.qt[k]+'x)',v]))):'<p class="empty">Nada lançado neste período.</p>'}</section>
   <p style="text-align:center;margin:16px 0 0"><button class="lnk" data-act="csvdl">Baixar planilha para o contador</button></p><div id="csvbox"></div>`}
@@ -843,6 +844,10 @@ function render(){
   if(keep){const el=document.getElementById(keep.id);if(el){el.value=keep.v;el.focus()}}
 }
 
+/* ---------- relatório: arrastar o dedo pelas barras ---------- */
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.cols2')){arrasto=true;arrastou=false}},true);
+document.addEventListener('pointermove',e=>{if(!arrasto)return;const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest('.cols2 [data-rsel]');if(b){const k=+b.dataset.rsel;if(k!==relSel){relSel=k;arrastou=true;render()}}},true);
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{arrasto=false;setTimeout(()=>{arrastou=false},350)},true));
 /* ---------- como usar (manual curto) ---------- */
 const AJUDA=[
  ['Lançar um atendimento',['No Caixa, toque em <b>+ Lançar atendimento</b>.','Toque no serviço (e no tamanho do cabelo, se pedir). Pode escolher mais de um.','Escreva o nome da cliente. Se ela já é cadastrada, toque no nome que aparecer: o WhatsApp dela já vem salvo. Só cliente nova precisa dar o número.','Escolha como ela pagou (Dinheiro, Pix, Débito, Crédito ou Fiado) e toque em <b>Salvar</b>.']],
@@ -973,7 +978,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.aedit){const a=agData(b.dataset.ad.slice(0,7)).itens.find(x=>x.id===b.dataset.aedit);if(a)abrir('a',a);return}
   if(b.dataset.gas){const g=gasData(b.dataset.gm).itens.find(x=>x.id===b.dataset.gas);if(g)abrirGas(g);return}
   if(b.dataset.rel){relMode=b.dataset.rel;relSel=null;syncWatch();render();return}
-  if(b.dataset.rsel!=null){const k=+b.dataset.rsel;relSel=relSel===k?null:k;render();return}
+  if(b.dataset.rsel!=null){if(arrastou){arrastou=false;return}const k=+b.dataset.rsel;relSel=relSel===k?null:k;render();return}
   if(b.dataset.rmes){relMode='mes';mesV=b.dataset.rmes;relSel=null;syncWatch();render();scrollTo(0,0);return}
   if(b.dataset.cfd){confDia=b.dataset.cfd;syncWatch();render();return}
   if(b.dataset.agd){agDia=b.dataset.agd;syncWatch();render();return}
@@ -1086,7 +1091,7 @@ render();
 setStatus('Conectando…');
 {let ultHoje=hoje();const virou=()=>{const t=hoje();if(t===ultHoje)return;if(dia===ultHoje)dia=t;if(agDia===ultHoje)agDia=t;if(mesV===ultHoje.slice(0,7))mesV=t.slice(0,7);ultHoje=t;syncWatch();$('#app').dataset.v='';render()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){virou();checaVersao()}});setInterval(virou,60000);setTimeout(checaVersao,3000)}
-const VERSAO='2026-12-06i';let avisouVersao=false;
+const VERSAO='2026-12-06j';let avisouVersao=false;
 async function checaVersao(){if(avisouVersao||!/^https?:/.test(location.protocol))return;
   try{const r=await fetch(location.pathname,{cache:'reload'});const t=await r.text();const m=/const VERSAO='([^']+)'/.exec(t);
     if(m&&m[1]!==VERSAO){avisouVersao=true;const d=document.createElement('div');d.className='novaver';d.innerHTML='<b>Tem uma versão nova do app.</b><button class="btn in sm" id="btnatual">Atualizar agora</button>';document.body.appendChild(d);
