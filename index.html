@@ -714,7 +714,8 @@ function abrirFicha(c){fichaDraft=clone(c);cliId=c.id;tab='cli';confDia=null;del
 /* ---------- aniversário e saudade ---------- */
 const MDEF={ass:'Auzair Alves – Salão Toda Bonita',brinde:'uma hidratação',brv:30,sum:30,sdesc:10,sval:30};
 const M=()=>Object.assign({},MDEF,cfg.msg||{});
-const apel=c=>String(c&&c.apelido||'').trim()||String(c&&c.nome||'').trim().split(/\s+/)[0]||'';
+/* nas mensagens vai o primeiro nome da cliente (o apelido fica só dentro do app) */
+const apel=c=>String(c&&c.nome||'').trim().split(/\s+/)[0]||String(c&&c.apelido||'').trim()||'';
 const diasEntre=(a,b)=>Math.round((dObj(b)-dObj(a))/864e5);
 function anivAno(c,y){if(!/^\d{4}-\d{2}-\d{2}$/.test(c.nasc||''))return '';const [,m,d]=c.nasc.split('-');if(m==='02'&&d==='29'&&!(y%4===0&&(y%100!==0||y%400===0)))return y+'-02-28';return y+'-'+m+'-'+d}
 const voltaAtiva=c=>{const b=c&&c.volta;return b&&!b.usado&&b.ate>=hoje()?b:null};
@@ -1091,7 +1092,7 @@ render();
 setStatus('Conectando…');
 {let ultHoje=hoje();const virou=()=>{const t=hoje();if(t===ultHoje)return;if(dia===ultHoje)dia=t;if(agDia===ultHoje)agDia=t;if(mesV===ultHoje.slice(0,7))mesV=t.slice(0,7);ultHoje=t;syncWatch();$('#app').dataset.v='';render()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){virou();checaVersao()}});setInterval(virou,60000);setTimeout(checaVersao,3000)}
-const VERSAO='2026-12-06k';let avisouVersao=false;
+const VERSAO='2026-12-08a';let avisouVersao=false;
 async function checaVersao(){if(avisouVersao||!/^https?:/.test(location.protocol))return;
   try{const r=await fetch(location.pathname,{cache:'reload'});const t=await r.text();const m=/const VERSAO='([^']+)'/.exec(t);
     if(m&&m[1]!==VERSAO){avisouVersao=true;const d=document.createElement('div');d.className='novaver';d.innerHTML='<b>Tem uma versão nova do app.</b><button class="btn in sm" id="btnatual">Atualizar agora</button>';document.body.appendChild(d);
