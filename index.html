@@ -311,7 +311,7 @@ const TAMS=['P','M','G','GG'];
 const normS=s=>({n:String(s&&s.n||''),combo:!!(s&&s.combo),p:Number(s&&s.p)||0,ret:Number(s&&s.ret)||0,tams:s&&s.tams&&typeof s.tams==='object'&&Object.keys(s.tams).length?s.tams:null});
 const DEF={servicos:[{n:'Escova',tams:{P:35,M:40,G:50,GG:80}},{n:'Reconstrução',tams:{P:100,M:120,G:150},ret:30},{n:'Hidratação',tams:{P:60,M:80,G:100},ret:30},{n:'Realinhamento',tams:{P:150,M:180,G:210,GG:240},ret:90},{n:'Coloração',tams:{P:130,M:150,G:180,GG:220}},{n:'Mechas (papel)',tams:{P:250,M:450,G:500},ret:90},{n:'Reflexo (touca)',tams:{P:150,M:250,G:350},ret:60},{n:'Corte',p:30,ret:60},{n:'Corte masculino',p:35,ret:30},
   {n:'Trilha do Cuidado',combo:true,tams:{P:250,M:300,G:350},ret:30},{n:'Corte + higienização',combo:true,p:50,ret:60},{n:'Corte + higienização + finalização',combo:true,p:100,ret:60},{n:'Higienização + corte + escova',combo:true,p:100,ret:60}].map(normS),
-  cats:['Descartáveis','Lanche/café','Pequenos reparos','Retirada pessoal','Outros'],taxas:{deb:0,cre:0}};
+  cats:['Ajudante (diária)','Descartáveis','Lanche/café','Pequenos reparos','Retirada pessoal','Outros'],taxas:{deb:0,cre:0}};
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const hoje=()=>ymd(new Date());
@@ -514,7 +514,7 @@ function viewMes(){
    <div class="daybar"><button class="ib" data-act="rprev" aria-label="Período anterior">‹</button><b style="font-size:18px;flex:1;text-align:center">${esc(P.nome)}</b><button class="ib" data-act="rnext" aria-label="Próximo período">›</button></div>
    ${atual?'':`<button class="lnk" data-act="ratual" style="justify-self:center">${sem?'Voltar para esta semana':ano?'Voltar para este ano':'Voltar para este mês'}</button>`}
    <div class="tot"><div class="lbl">${sem?'Sobrou na semana':ano?'Sobrou no ano':'Sobrou no mês'}</div><div class="big num" style="color:${real<0?'var(--bad)':'var(--wine)'}">${brl(real)}</div>
-    <div class="resumo">Entrou <b>${brl(r.e)}</b> · saiu <b>${brl(r.s+tx+cc)}</b><br>${r.n} atendimento${r.n===1?'':'s'}</div>
+    <div class="resumo">Entrou <b>${brl(r.e)}</b> · saiu <b>${brl(r.s+tx+cc)}</b><br>${r.n} atendimento${r.n===1?'':'s'}${(()=>{const aj=I.filter(i=>i.t==='s'&&i.cat==='Ajudante (diária)').reduce((a,i)=>a+(Number(i.val)||0),0);return aj?`<br>Pago às ajudantes: <b>${brl(aj)}</b>`:''})()}</div>
     ${rp.e&&r.e?`<p class="note" style="margin:8px 0 0">${dif>=0?`Entrou <b style="color:var(--ok)">${brl(dif)} a mais</b>`:`Entrou <b style="color:var(--bad)">${brl(-dif)} a menos</b>`} que ${sem?'na semana passada':ano?'no ano passado':'no mês passado'}${parcial?' (até o mesmo dia)':''}.</p>`:''}</div>
   </section>
   ${!sem&&(cc||tx)?`<details class="card dobra" data-dobra="ct" style="margin-top:16px"${dobras.ct?' open':''}><summary><span><b>O que saiu além do caixa</b><small>${ano?`Contas e compras do ano: ${brl(cc)}`:'Da aba Contas e compras'}${tx?' e taxas do cartão':''}</small></span></summary>
@@ -854,7 +854,8 @@ const AJUDA=[
  ['Lançar um atendimento',['No Caixa, toque em <b>+ Lançar atendimento</b>.','Toque no serviço (e no tamanho do cabelo, se pedir). Pode escolher mais de um.','Escreva o nome da cliente. Se ela já é cadastrada, toque no nome que aparecer: o WhatsApp dela já vem salvo. Só cliente nova precisa dar o número.','Escolha como ela pagou (Dinheiro, Pix, Débito, Crédito ou Fiado) e toque em <b>Salvar</b>.']],
  ['A cliente vai pagar depois (fiado)',['Lance o atendimento normal e, no pagamento, escolha <b>Fiado</b>.','No alto do Caixa aparece "Fiado a receber". Toque em <b>Ver</b> para ver quem deve.','<b>Lembrar</b> abre o WhatsApp com uma mensagem pronta para a cliente.','Quando ela pagar, toque em <b>Recebi</b> e escolha como pagou. O valor entra no caixa do dia.']],
  ['Errei um lançamento',['Em "Lançamentos do dia", toque no lançamento errado.','Corrija o que precisar e toque em <b>Salvar</b>.','Para apagar, toque em <b>Excluir</b> e depois em <b>Confirmar exclusão</b>.','Apagou sem querer? Toque em <b>Desfazer</b> na barra que aparece embaixo (fica alguns segundos).']],
- ['Tirei dinheiro do caixa',['No Caixa, toque em <b>− Tirou dinheiro do caixa</b>.','Escolha o tipo (Lanche, Descartáveis...), o valor e de onde saiu o dinheiro.','Toque em <b>Salvar</b>. O valor sai do "sobrou" do dia.']],
+ ['Tirei dinheiro do caixa',['No Caixa, toque em <b>− Tirou dinheiro do caixa</b>.','Escolha o tipo (Ajudante, Lanche, Descartáveis...), o valor e de onde saiu o dinheiro.','Toque em <b>Salvar</b>. O valor sai do "sobrou" do dia.']],
+ ['Paguei uma ajudante',['Os serviços que a ajudante fez (unha, escova...) você lança normal, em <b>+ Lançar atendimento</b>: o dinheiro é do salão.','O que você pagou a ela vai em <b>− Tirou dinheiro do caixa</b>, tipo <b>Ajudante (diária)</b>.','Escreva o nome dela e o que fez (ex.: Ana – unhas), o valor e se pagou em dinheiro ou Pix.','No Relatório, o que você pagou às ajudantes sai do "sobrou".']],
  ['Paguei uma conta ou comprei produtos',['Aluguel, luz, água, internet e compras na distribuidora não saem do caixa do dia.','Toque em <b>Contas e compras</b> e depois em <b>+ Nova conta ou compra</b>.','Escolha o tipo, o valor e a data. Em produtos, diga quantos meses eles vão durar: o valor é dividido nos meses.','Isso entra só no relatório do mês. Não lance a mesma coisa nos dois lugares.']],
  ['Marcar um horário',['Vá em <b>Agenda</b> e toque em <b>+ Marcar horário</b>.','Escreva o nome da cliente (ou toque em "Escolher da lista"), o dia, a hora e o serviço.','Se já houver cliente perto daquele horário, o app avisa em vermelho.','Toque em <b>Salvar</b>.']],
  ['Confirmar o horário pelo WhatsApp',['Na Agenda, toque em <b>WhatsApp</b> no cartão da cliente.','O WhatsApp abre com a mensagem pronta. É só enviar.','Quando ela responder, toque em <b>Mais opções</b> e em <b>Confirmou</b>.']],
@@ -917,8 +918,8 @@ function pintaForm(){setTimeout(pintaBrinde,0);setTimeout(pintaAgDia,0);setTimeo
   $('#ftipo').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===form.t));
   if(form.t==='s'&&form.fp==='fia')form.fp='';$('#ffp [data-fp=fia]').style.display=form.t==='e'?'':'none';
   $('#ffp').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fp===form.fp));
-  $('#fchipl').textContent=e?'Serviços (toque em um ou mais)':'Dinheiro que saiu do caixa (lanche, descartáveis...). Conta de luz, aluguel ou compra na distribuidora? Lance em Contas e compras.';
-  $('#fdescl').textContent=e?'Outro serviço (se não estiver nos botões)':'Descrição (opcional)';$('#fdescbox').style.display=e&&form.sel.length?'none':'';$('#fclibox').style.display=e?'':'none';
+  $('#fchipl').textContent=e?'Serviços (toque em um ou mais)':'Dinheiro que saiu do caixa (ajudante, lanche, descartáveis...). Conta de luz, aluguel ou compra na distribuidora? Lance em Contas e compras.';
+  const ajd=!e&&form.cat==='Ajudante (diária)';$('#fdescl').textContent=e?'Outro serviço (se não estiver nos botões)':ajd?'Nome da ajudante e o que ela fez (opcional)':'Descrição (opcional)';$('#fdesc').placeholder=ajd?'Ex.: Ana – unhas':'';$('#fdescbox').style.display=e&&form.sel.length?'none':'';$('#fclibox').style.display=e?'':'none';
   const chip=([s,k])=>{const on=form.sel.find(x=>x.k===k),ab=form.open===k&&!on;return `<button class="chip${ab?' abr':''}" data-chip="${k}" aria-pressed="${!!on}">${on?'✓ ':''}${esc(s.n)}${on&&on.t?' '+esc(on.t):''}${s.tams&&!on?' ▾':(on&&on.p?`<small>${brl(on.p)}</small>`:(s.p?`<small>${brl(s.p)}</small>`:''))}${on?'<span class="xch" aria-hidden="true">✕</span>':''}</button>`};
   const L=cfg.servicos.map((s,k)=>[s,k]),so=form.open!=null?cfg.servicos[form.open]:null;
   const tr=so&&so.tams?`<div class="tamrow" id="ftamrow"><span class="lbl">Escolha o tamanho do cabelo — ${esc(so.n)}:</span>${TAMS.filter(t=>t in so.tams).map(t=>`<button class="chip" data-tam="${t}" aria-pressed="${form.sel.some(x=>x.k===form.open&&x.t===t)}">${t}${so.tams[t]?`<small>${brl(so.tams[t])}</small>`:''}</button>`).join('')}</div>`:'';
@@ -1092,7 +1093,7 @@ render();
 setStatus('Conectando…');
 {let ultHoje=hoje();const virou=()=>{const t=hoje();if(t===ultHoje)return;if(dia===ultHoje)dia=t;if(agDia===ultHoje)agDia=t;if(mesV===ultHoje.slice(0,7))mesV=t.slice(0,7);ultHoje=t;syncWatch();$('#app').dataset.v='';render()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){virou();checaVersao()}});setInterval(virou,60000);setTimeout(checaVersao,3000)}
-const VERSAO='2026-12-08a';let avisouVersao=false;
+const VERSAO='2026-12-11a';let avisouVersao=false;
 async function checaVersao(){if(avisouVersao||!/^https?:/.test(location.protocol))return;
   try{const r=await fetch(location.pathname,{cache:'reload'});const t=await r.text();const m=/const VERSAO='([^']+)'/.exec(t);
     if(m&&m[1]!==VERSAO){avisouVersao=true;const d=document.createElement('div');d.className='novaver';d.innerHTML='<b>Tem uma versão nova do app.</b><button class="btn in sm" id="btnatual">Atualizar agora</button>';document.body.appendChild(d);
@@ -1104,7 +1105,9 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 dlNs={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:/\.csv$/.test(filename)?'text/csv':'application/json'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return {status:'saved'}}};
 (async()=>{
   db=null;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch{}
-  if(!db){local=true;{const bk=lsGet('bkp');ultBackup=bk&&bk.ultimo||'';bkLoaded=true}const LC=lsGet('clientes');if(Array.isArray(LC))LC.forEach(x=>{if(x&&x.id)clientes[x.id]=x});const c=lsGet('cfg');if(c){cfg=Object.assign(clone(DEF),c);cfg.servicos=cfg.servicos.map(normS)}setStatus('Dados salvos neste celular');syncWatch();render();return}
+  if(!db){local=true;{const bk=lsGet('bkp');ultBackup=bk&&bk.ultimo||'';bkLoaded=true}const LC=lsGet('clientes');if(Array.isArray(LC))LC.forEach(x=>{if(x&&x.id)clientes[x.id]=x});const c=lsGet('cfg');if(c){cfg=Object.assign(clone(DEF),c);cfg.servicos=cfg.servicos.map(normS)}
+    /* 11/12: tipo novo de saída para pagar ajudante (entra uma vez; se ela tirar em Ajustes, não volta) */
+    if(!cfg.catsAj){if(!cfg.cats.includes('Ajudante (diária)'))cfg.cats.splice(0,0,'Ajudante (diária)');cfg.catsAj=1}setStatus('Dados salvos neste celular');syncWatch();render();return}
   timer=setTimeout(()=>setStatus('Sem conexão com os dados — tentando…'),10000);
   db.doc('config/geral').onSnapshot(s=>{if(s.exists){const d=s.data();cfg={servicos:(Array.isArray(d.servicos)?d.servicos:DEF.servicos).map(normS),cats:Array.isArray(d.cats)?d.cats:DEF.cats,taxas:Object.assign({deb:0,cre:0},d.taxas),msg:d.msg&&typeof d.msg==='object'?d.msg:{}}}
     if(tab!=='aj')render()},()=>{});
